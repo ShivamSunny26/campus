@@ -1,11 +1,12 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import require_roles
+from app.core.config import settings
 from app.db.session import get_db
 from app.models.marketplace import Listing
 from app.models.safety import AuditEvent, Report
@@ -13,6 +14,17 @@ from app.models.user import User
 
 router = APIRouter()
 admin_user = require_roles("admin")
+
+
+async def admin_creator(user: User = Depends(admin_user)) -> User:
+    allowed_emails = set(settings.ADMIN_CREATOR_EMAILS)
+    if not allowed_emails or user.email.lower() not in allowed_emails:
+        raise HTTPException(status_code=403, detail="Only the configured admin creator can promote administrators")
+    return user
+
+
+class PromoteAdminRequest(BaseModel):
+    email: EmailStr
 
 
 class UserStatusUpdate(BaseModel):
@@ -37,6 +49,29 @@ def record_audit(db, actor, request, action, entity_type=None, entity_id=None, m
         ip_address=request.client.host if request.client else None,
         metadata_json=metadata,
     ))
+
+
+@router.post("/admins", status_code=200)
+async def promote_admin(
+    data: PromoteAdminRequest,
+    request: Request,
+    creator: User = Depends(admin_creator),
+    db: AsyncSession = Depends(get_db),
+):
+    target_email = str(data.email).strip().lower()
+    target = await db.scalar(select(User).where(func.lower(User.email) == target_email))
+    if target is None:
+        raise HTTPException(status_code=404, detail="User account not found. The person must register first.")
+    if target.role == "admin":
+        raise HTTPException(status_code=409, detail="This user is already an administrator.")
+    previous_role = target.role
+    target.role = "admin"
+    record_audit(
+        db, creator, request, "admin.promoted", "user", target.id,
+        {"email": target.email, "from_role": previous_role, "to_role": "admin"},
+    )
+    await db.commit()
+    return {"message": "Administrator access granted.", "user_id": str(target.id), "email": target.email, "role": target.role}
 
 
 @router.get("/overview")
