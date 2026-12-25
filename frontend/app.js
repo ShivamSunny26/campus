@@ -856,7 +856,7 @@ function renderProfileView() {
   const { total, count } = dealTotals();
   setText("profile-total-earned", fmtMoney(total));
   setText("profile-deals-completed", String(count));
-  setText("profile-trust-rating", `${state.sellerStats.rating} ★`);
+  setText("profile-trust-rating", state.sellerStats.rating ? `${state.sellerStats.rating} ★` : "No ratings yet");
   setText("profile-saved-count", String(state.savedIds.size));
   setText("profile-seller-subtitle", `${fmtMoneyShort(total)} Milestone & Listings`);
   setText("profile-offers-subtitle", `${activeOffers().length} Competing Student Offers`);
@@ -1053,21 +1053,6 @@ async function deleteSellerItem(id) {
 // ============================================================================
 // OFFERS VIEW (contextual rendering from live listing state)
 // ============================================================================
-const OFFER_PERSONAS = [
-  {
-    suffix: "top", buyerName: "Chloe Zhang", buyerMajor: "Cognitive Science '26", buyerRating: 4.9,
-    buyerAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCNYiVbFPMLFn3bhkaaOoWDcJwJuAwCZemgktsTo-z5Y-wcLLNMsEPZY1IhyAq3TbqL4IF3cDT6ESqlXkoavtlQTsrYiePK-IptMSWZZ_ba7I12TNnZurNR1TQnfl5t202i0fjdannsGkU_f7aqdMdoQCNSCW3g4uOALByeBoYi4N0r5EyknOFdWRdBXtJ9lCXGwccRMQzOCJIxiR9zhoAlcuRPmbYs6Mro4qtgkjk",
-    kind: "top", expires: "Auto-expires in 2h 45m",
-    message: "Hi! Can meet today at 4:30 PM at the campus library front entrance. Have cash or Venmo ready!"
-  },
-  {
-    suffix: "counter", buyerName: "Marcus Vance", buyerMajor: "Economics '25", buyerRating: 4.8,
-    buyerAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCuQi1ZABRLQVM-9Kh1xfE_1Szwlnkc3DE2_uSWVTbOMMVdLRERvcjL_FQ3k7piRckukcrPtmElsHTSN1g3fZGqoyYIqEYdhuRh65bqx5rRx3_jWuXiIiVD3tA8bnzWgNI8akdqNhtwYfXHbX-Vi6Q2t8eTuRFyeODKVIHOw_Yu6qc988VVtiwUyBAFQ6DRgi3dVqenhcTyLGTZN4TG4xXonu5UBxg5oqsj4Rv2Fs4",
-    kind: "counter", expires: "Counter offer",
-    message: "Can grab it right now at the dorm courtyard if you can do it for a bit less."
-  }
-];
-
 function findListingById(id) {
   if (!id) return null;
   return state.listings.find(l => l.id === id) || null;
@@ -1236,7 +1221,7 @@ function renderChatContext() {
 
   if (listing) {
     const peer = state.chatPeer || {
-      name: listing.seller_name || "Sarah Miller",
+      name: listing.seller_name || "Campus member",
       meta: `${listing.seller_campus || state.activeCampus} • Active Now`
     };
     setText("chat-peer-name", peer.name);
@@ -1320,8 +1305,8 @@ function renderReceiptView() {
   setText("receipt-tx-id", `#${deal.txId}`);
   setText("receipt-item", deal.itemTitle);
   setText("receipt-location", deal.location);
-  setText("receipt-buyer", `${deal.buyerName} (${deal.buyerEmail || "berkeley.edu"})`);
-  setText("receipt-seller", `${deal.sellerName} (${deal.sellerEmail || "berkeley.edu"})`);
+  setText("receipt-buyer", `${deal.buyerName} (${deal.buyerEmail || "—"})`);
+  setText("receipt-seller", `${deal.sellerName} (${deal.sellerEmail || "—"})`);
   setText("receipt-price", fmtMoney(deal.amount));
   setText("receipt-total", fmtMoney(deal.amount));
 }
