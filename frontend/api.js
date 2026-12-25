@@ -93,7 +93,8 @@ class CampusAPI {
       throw new Error("Cannot reach the Campus Hustle API. Check your connection and try again.");
     }
 
-    if (response.status === 401 && retryAuth && this.refreshToken && !endpoint.startsWith("/auth/")) {
+    const refreshExcluded = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"].some(path => endpoint.startsWith(path));
+    if (response.status === 401 && retryAuth && this.refreshToken && !refreshExcluded) {
       const refreshed = await this.refreshAuth();
       if (refreshed) {
         headers.Authorization = `Bearer ${this.token}`;
