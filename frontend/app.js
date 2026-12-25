@@ -305,15 +305,13 @@ function getFilteredListings() {
 
 function createListingCardHTML(item) {
   const isSaved = state.savedIds.has(item.id);
-  const photoUrl = (item.images && item.images.length > 0)
-    ? item.images[0]
-    : "https://lh3.googleusercontent.com/aida-public/AB6AXuC3WtJjASTuugCYgHxZOGqKfPpqUcvguhWieK5Mvm5tCcbyQ7bKB7kz7szTviyEXkFwIdfZNx1KQ6F4zopOxfeYXE3jj_htHbD5L-DvL91sAnKSD5qhu407HtLDf9uJfOezId41tlx3YLEAMX-cAMSl8epYEspo_nPaSZxaCofubqop7dS3fmSPtLZkN3WpS-ACRq-qNQm5dxrBv1TtDuue_VYClj_JbeLFkssfFAo";
+  const photoUrl = item.images?.[0] || "";
 
   return `
     <article class="listing-card-lift bg-surface-container-lowest rounded-2xl overflow-hidden shadow-xs border border-border-subtle cursor-pointer flex flex-col justify-between" onclick="openListingDetail('${item.id}')">
       <!-- Image Thumbnail Slot -->
       <div class="relative w-full aspect-[4/3] bg-surface-container-low overflow-hidden">
-        <img src="${photoUrl}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy"/>
+        ${photoUrl ? `<img src="${photoUrl}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy"/>` : `<div class="w-full h-full flex flex-col items-center justify-center text-outline gap-1"><span class="material-symbols-outlined text-4xl">image</span><span class="text-[10px] font-semibold">No photo yet</span></div>`}
         <div class="absolute top-2.5 left-2.5 flex items-center gap-1">
           <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-campus-emerald-dark font-bold text-[10px] shadow-xs">
             <span class="material-symbols-outlined text-xs text-secondary filled">school</span>
@@ -482,9 +480,8 @@ function loadListingDetail(listingId) {
   }
 
   // Setup Image Carousel
-  currentDetailImages = (item.images && item.images.length > 0)
-    ? item.images
-    : ["https://lh3.googleusercontent.com/aida-public/AB6AXuCH9J_nhk_6YInUuaOuZk7oBn551ty6kpkII0M8cDGaWXuM7OIPXQLNtd4pwaQ30I5fNebvV53Fi7yYabmGU7Rkz1OOf1EYwenZ-lqV_Wc0McYSEv9kxUgHE4cleDM5OvYPFTXA0UofI0FlAyufxmQYSzYDsfqEA8zkrHg7Y7QFdFxyaihVRR2xsxLX_NdoFcdxeTSMP0-9iJNjfBaMhtYHZQRr5C-vcELnPpw40l4"];
+  currentDetailImages = item.images || [];
+  if (currentDetailImages.length === 0) currentDetailImages = [null];
 
   currentCarouselIndex = 0;
   renderCarouselTrack();
@@ -499,7 +496,7 @@ function renderCarouselTrack() {
 
   track.innerHTML = currentDetailImages.map(img => `
     <div class="w-full h-full flex-shrink-0 relative">
-      <img src="${img}" alt="Product Photo" class="w-full h-full object-cover"/>
+      ${img ? `<img src="${img}" alt="Listing photo" class="w-full h-full object-cover"/>` : `<div class="w-full h-full flex flex-col items-center justify-center bg-surface-container-low text-outline gap-2"><span class="material-symbols-outlined text-5xl">image</span><span class="text-xs font-semibold">No photo uploaded</span></div>`}
     </div>
   `).join("");
 
@@ -671,6 +668,11 @@ function handlePhotoUpload(event) {
 
 async function handleCreateListingSubmit(event) {
   event.preventDefault();
+
+  if (state.photos.length) {
+    showToast("Photo upload is not supported by the current API yet. Remove photos to publish.");
+    return;
+  }
 
   const title = document.getElementById("create-title").value;
   const category = document.getElementById("create-category").value;
@@ -870,7 +872,7 @@ function getMyListings() {
   const user = window.campusApi.user;
   if (user) {
     const mine = state.listings.filter(l =>
-      l.seller_id === user.id || String(l.id).startsWith("loc-") || l.seller_name === user.full_name
+      l.seller_id === user.id
     );
     if (mine.length > 0) return mine;
   }
@@ -1078,18 +1080,9 @@ function getOfferListing() {
     || null;
 }
 
-function bindOffersToListing(listing) {
-  if (!listing) return;
-  if (state.offers.length > 0 && state.offers[0].listingId === listing.id) return;
-
-  const ask = Number(listing.price) || 40;
-  state.offers = OFFER_PERSONAS.map((p, i) => ({
-    id: `offer-${listing.id}-${p.suffix}`,
-    listingId: listing.id,
-    amount: i === 0 ? ask : Math.max(1, Math.round((ask - 4) * 100) / 100),
-    active: true,
-    ...p
-  }));
+function bindOffersToListing() {
+  // The active backend does not expose an offers endpoint yet.
+  state.offers = [];
 }
 
 function renderOffersView() {
@@ -1196,120 +1189,37 @@ function declineOffer(offerId) {
 // ============================================================================
 // DEAL LIFECYCLE — listing + offer → escrow deal → PIN → settlement
 // ============================================================================
-function createDealFromListing(listing, buyerName, amount) {
-  const user = window.campusApi.user;
-  const deal = {
-    txId: generateTxId(),
-    date: new Date().toISOString(),
-    itemTitle: listing?.title || "Campus marketplace item",
-    category: listing?.category || "Electronics",
-    buyerName: buyerName || "Campus Buyer",
-    buyerEmail: `${String(buyerName || "buyer").split(" ")[0].toLowerCase()}@berkeley.edu`,
-    sellerName: user?.full_name || listing?.seller_name || "Campus member",
-    sellerEmail: user?.email || "alex.chen@berkeley.edu",
-    amount: Number(amount) || Number(listing?.price) || 0,
-    qty: listing?.quantity || 1,
-    location: listing?.pickup_location || "Campus Safe Zone",
-    pin: generatePin(),
-    status: "escrow"
-  };
-  state.currentDeal = deal;
-  state.currentDealListing = listing || null;
-  return deal;
+function createDealFromListing() {
+  showToast("Deal creation is not connected to the backend yet.");
+  return null;
 }
 
 function activeDeal() {
   return state.lastSettledDeal || state.currentDeal || state.deals[0] || null;
 }
 
-function acceptOffer(offerId) {
-  const offer = state.offers.find(o => o.id === offerId);
-  if (!offer) return;
-
-  const listing = findListingById(offer.listingId);
-  offer.active = false;
-
-  createDealFromListing(listing, offer.buyerName, offer.amount);
-  pushNotification("primary", "★", `Offer accepted from ${offer.buyerName}`, `${fmtMoney(offer.amount)} escrow locked for ${listing?.title || "your item"}.`, "Just now");
-  renderDynamicUI();
-
-  showToast(`Offer accepted for ${fmtMoney(offer.amount)}! Locking escrow...`);
-  setTimeout(() => navigateTo("handover-pin"), 600);
+function acceptOffer() {
+  showToast("Offers are not connected to the backend yet.");
 }
 
 function lockDealHandover() {
-  const listing = state.selectedListing || state.chatListing || getOfferListing();
-  const listingChanged = listing && (!state.currentDealListing || state.currentDealListing.id !== listing.id);
-  if (!state.currentDeal || listingChanged) {
-    const bestOffer = activeOffers().find(o => !listing || o.listingId === listing.id);
-    createDealFromListing(listing, bestOffer?.buyerName, bestOffer?.amount || listing?.price);
-  }
-  renderDynamicUI();
-  showToast("Escrow deposit locked! Generating safe handover code...");
-  setTimeout(() => navigateTo("handover-pin"), 500);
+  showToast("Handover and escrow workflows are not connected to the backend yet.");
 }
 
 function openMakeOfferModal() {
-  const listing = state.selectedListing || getOfferListing();
-  if (!listing) {
-    showToast("Select a listing first");
-    return;
-  }
-  state.chatListing = listing;
-  navigateTo("offers");
-  showToast(`Make an offer on: ${listing.title}`);
+  showToast("Offers are coming after the backend offer endpoints are implemented.");
 }
 
 function openChatWithContext() {
-  if (state.selectedListing) state.chatListing = state.selectedListing;
-  navigateTo("chat");
+  showToast("Messaging is coming after the backend chat endpoints are implemented.");
 }
 
-function openOfferChat(offerId) {
-  const offer = state.offers.find(o => o.id === offerId);
-  if (!offer) return;
-  state.chatListing = findListingById(offer.listingId);
-  state.chatPeer = { name: offer.buyerName, meta: `${offer.buyerMajor} • Active Now` };
-  navigateTo("chat");
+function openOfferChat() {
+  showToast("Messaging is not connected to the backend yet.");
 }
 
 function sendChatMessage() {
-  const input = document.getElementById("chat-text-input");
-  const text = input?.value.trim();
-  if (!text) return;
-
-  const container = document.getElementById("chat-messages-container");
-  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-  // Append user bubble
-  const userMsg = document.createElement("div");
-  userMsg.className = "flex items-end gap-2 max-w-[85%] ml-auto justify-end";
-  userMsg.innerHTML = `
-    <div class="bg-primary text-on-primary p-3 rounded-2xl rounded-br-sm text-sm shadow-xs">
-      ${escapeHTML(text)}
-      <span class="block text-[10px] text-on-primary/70 mt-1 text-right">${timeStr} • Sent</span>
-    </div>
-  `;
-  container.appendChild(userMsg);
-  input.value = "";
-  container.scrollTop = container.scrollHeight;
-
-  // Simulated peer reply after short delay
-  const peer = state.chatPeer || { name: "Sarah Miller" };
-  const peerInitials = initialsOf(peer.name);
-  setTimeout(() => {
-    const reply = document.createElement("div");
-    reply.className = "flex items-end gap-2 max-w-[85%] self-start";
-    reply.innerHTML = `
-      <div class="w-7 h-7 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">${peerInitials}</div>
-      <div class="bg-surface-container-lowest p-3 rounded-2xl rounded-bl-sm text-sm text-on-surface shadow-xs border border-border-subtle">
-        Sounds great! I'll be at the campus safe zone entrance by the benches. See you there! 🤝
-        <span class="block text-[10px] text-outline mt-1 text-right">${timeStr}</span>
-      </div>
-    `;
-    container.appendChild(reply);
-    container.scrollTop = container.scrollHeight;
-  }, 900);
+  showToast("Messaging will be available when the chat API is connected.");
 }
 
 function sendQuickChatMessage(msg) {
@@ -1393,23 +1303,7 @@ function closeReviewModal() {
 
 function submitHandoverReview() {
   closeReviewModal();
-
-  const deal = state.currentDeal;
-  if (deal) {
-    const settled = { ...deal, status: "settled", date: new Date().toISOString() };
-    state.deals.unshift(settled);
-    state.lastSettledDeal = settled;
-    state.currentDeal = null;
-    pushNotification("secondary", "✓", `Deal settled: ${settled.itemTitle}`, `${fmtMoney(settled.amount)} released with $0 platform fees.`, "Just now");
-    renderDynamicUI();
-    renderSellerStudio();
-  }
-
-  showToast("Review submitted & Verified! Releasing escrow...");
-  setTimeout(() => {
-    setText("payout-amount-text", fmtMoney(state.lastSettledDeal?.amount || 0));
-    document.getElementById("modal-payout-settled")?.classList.remove("hidden");
-  }, 400);
+  showToast("Reviews and settlement are not connected to the backend yet.");
 }
 
 function closePayoutModal() {
