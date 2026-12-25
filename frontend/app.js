@@ -29,16 +29,6 @@ function daysAgoISO(days, hour = 12) {
   return d.toISOString();
 }
 
-// Seeded settlement history → drives profile stats, seller dashboard, chart & CSV
-const SEED_DEALS = [
-  { txId: "TX-8104-CAL", date: daysAgoISO(0, 10), itemTitle: "Calculus: Early Transcendentals (Stewart 9th)", category: "Books", buyerName: "Sarah Miller", buyerEmail: "sarah@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 40.00, location: "Moffitt Library 3rd Floor Safe Zone", qty: 1, status: "settled" },
-  { txId: "TX-8092-CAL", date: daysAgoISO(1, 14), itemTitle: "Sony WH-1000XM4 Headphones", category: "Electronics", buyerName: "Dev Anand", buyerEmail: "dev@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 140.00, location: "Student Union Quad", qty: 1, status: "settled" },
-  { txId: "TX-8041-CAL", date: daysAgoISO(2, 11), itemTitle: "TI-84 Plus CE Graphing Calculator", category: "Electronics", buyerName: "Chloe Zhang", buyerEmail: "chloe@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 65.00, location: "Campus Library Main Entrance", qty: 1, status: "settled" },
-  { txId: "TX-7990-CAL", date: daysAgoISO(3, 16), itemTitle: "Dorm Mini Fridge 3.2 Cu. Ft.", category: "Dorm Comfort", buyerName: "Marcus Vance", buyerEmail: "marcus@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 75.00, location: "Unit 1 Dorm Courtyard", qty: 1, status: "settled" },
-  { txId: "TX-7912-CAL", date: daysAgoISO(5, 13), itemTitle: "DBMS Complete Study Notes", category: "Books", buyerName: "Rahul Sharma", buyerEmail: "rahul@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 25.00, location: "Sproul Plaza Sather Gate", qty: 1, status: "settled" },
-  { txId: "TX-7855-CAL", date: daysAgoISO(9, 15), itemTitle: "Trek FX 2 Commuter Bike", category: "Bikes & Wheels", buyerName: "Maya Patel", buyerEmail: "maya@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 180.00, location: "Campus Bike Co-op Safe Zone", qty: 1, status: "settled" }
-];
-
 const state = {
   currentView: "home",
   listings: [],
@@ -47,54 +37,32 @@ const state = {
   searchQuery: "",
   sortBy: "newest",
   maxPrice: 360,
-  verifiedOnly: true,
-  savedIds: loadPersistedSet(STORAGE_KEYS.saved) || new Set(["d4be1705-4b73-4313-8445-191dde1e17f1", "f812a344-9911-4cd2-8bb1-e1248c849201"]),
+  verifiedOnly: false,
+  savedIds: loadPersistedSet(STORAGE_KEYS.saved) || new Set(),
   photos: [],
-  deals: SEED_DEALS.slice(),
+  deals: [],
   lastSettledDeal: null,
-  sellerStats: { rating: 4.9, reviews: 22 },
+  sellerStats: { rating: null, reviews: 0 },
   currentDeal: null,
   currentDealListing: null,
   chatListing: null,
-  notifications: [
-    { id: "n1", tone: "secondary", icon: "✓", title: "Deal confirmed with Sarah Miller", body: "Calculus textbook ready for PIN exchange at Moffitt.", time: "5 min ago", read: false },
-    { id: "n2", tone: "primary", icon: "★", title: "New Offer from Chloe Zhang ($40)", body: "Full asking price offered with instant escrow deposit.", time: "24 min ago", read: false }
-  ],
+  notifications: [],
   offers: [],
-  activeCampus: localStorage.getItem(STORAGE_KEYS.campus) || "UC Berkeley"
+  activeCampus: localStorage.getItem(STORAGE_KEYS.campus) || "Your campus"
 };
 
-// Seed offers bound to the Calculus listing (offers are contextual to a listing)
-function seedOffers() {
-  const calc = (window.SEED_LISTINGS || []).find(l => l.title.startsWith("Calculus"));
-  const listingId = calc ? calc.id : ((window.SEED_LISTINGS || [])[0] || {}).id;
-  const askPrice = calc ? calc.price : 40;
-  state.offers = [
-    {
-      id: "o1", listingId,
-      buyerName: "Chloe Zhang", buyerMajor: "Cognitive Science '26", buyerRating: 4.9,
-      buyerAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCNYiVbFPMLFn3bhkaaOoWDcJwJuAwCZemgktsTo-z5Y-wcLLNMsEPZY1IhyAq3TbqL4IF3cDT6ESqlXkoavtlQTsrYiePK-IptMSWZZ_ba7I12TNnZurNR1TQnfl5t202i0fjdannsGkU_f7aqdMdoQCNSCW3g4uOALByeBoYi4N0r5EyknOFdWRdBXtJ9lCXGwccRMQzOCJIxiR9zhoAlcuRPmbYs6Mro4qtgkjk",
-      amount: askPrice, kind: "top",
-      message: "Hi! Can meet today at 4:30 PM at Moffitt Library front entrance. Have cash or Venmo ready!",
-      expires: "Auto-expires in 2h 45m", active: true
-    },
-    {
-      id: "o2", listingId,
-      buyerName: "Marcus Vance", buyerMajor: "Economics '25", buyerRating: 4.8,
-      buyerAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCuQi1ZABRLQVM-9Kh1xfE_1Szwlnkc3DE2_uSWVTbOMMVdLRERvcjL_FQ3k7piRckukcrPtmElsHTSN1g3fZGqoyYIqEYdhuRh65bqx5rRx3_jWuXiIiVD3tA8bnzWgNI8akdqNhtwYfXHbX-Vi6Q2t8eTuRFyeODKVIHOw_Yu6qc988VVtiwUyBAFQ6DRgi3dVqenhcTyLGTZN4TG4xXonu5UBxg5oqsj4Rv2Fs4",
-      amount: Math.max(1, Math.round((askPrice - 4) * 100) / 100), kind: "counter",
-      message: "Can grab it right now at Unit 1 courtyard if you can do it for a bit less.",
-      expires: "Counter offer", active: true
-    }
-  ];
-}
-
-// ============================================================================
 // INITIALIZATION & LIFECYCLE
 // ============================================================================
 document.addEventListener("DOMContentLoaded", async () => {
-  seedOffers();
   initRouter();
+  if (window.campusApi.token) {
+    try {
+      await window.campusApi.getMe();
+      state.activeCampus = window.campusApi.user.campus_name || state.activeCampus;
+    } catch (error) {
+      window.campusApi.clearSession();
+    }
+  }
   initUserSessionUI();
   await loadListings();
   testBackendConnection();
@@ -180,15 +148,17 @@ function navigateTo(viewName, params = {}, updateHash = true) {
 // ============================================================================
 async function loadListings(category = null) {
   try {
-    const list = await window.campusApi.getListings(category);
-    state.listings = list;
+    state.listings = await window.campusApi.getListings(category);
     renderAllListingGrids();
-  } catch (err) {
-    console.error("Error loading listings:", err);
-    state.listings = window.SEED_LISTINGS || [];
+    renderDynamicUI();
+    return true;
+  } catch (error) {
+    console.error("Error loading listings:", error);
+    state.listings = [];
     renderAllListingGrids();
+    renderDynamicUI();
+    return false;
   }
-  renderDynamicUI();
 }
 
 // ============================================================================
@@ -258,7 +228,7 @@ function renderDynamicUI() {
 }
 
 function renderFeedStats() {
-  setText("campus-feed-subtext", `${state.activeCampus} • ${state.listings.length} listings live today`);
+  setText("campus-feed-subtext", `${state.activeCampus} • ${state.listings.length} active listings`);
   setText("header-campus-name", state.activeCampus);
 }
 
@@ -272,9 +242,9 @@ function renderNavBadges() {
 }
 
 async function refreshListings() {
-  showToast("Syncing with live campus database...");
-  await loadListings(state.activeCategory);
-  showToast("Listings up to date! ✓");
+  showToast("Syncing with the campus marketplace...");
+  const synced = await loadListings(state.activeCategory);
+  showToast(synced ? "Listings are up to date." : "Could not sync listings. Please try again.");
 }
 
 async function testBackendConnection() {
@@ -292,8 +262,8 @@ async function testBackendConnection() {
     if (profStatus) profStatus.textContent = `200 OK • Online (${result.latency}ms)`;
   } else {
     dot.className = "w-2 h-2 rounded-full bg-tertiary";
-    text.textContent = "Connecting to Render...";
-    if (profStatus) profStatus.textContent = "Connecting (Waking up Render free instance)";
+    text.textContent = "API unavailable";
+    if (profStatus) profStatus.textContent = "API unavailable • retry to check connection";
   }
 }
 
@@ -337,20 +307,15 @@ function getFilteredListings() {
 
 function createListingCardHTML(item) {
   const isSaved = state.savedIds.has(item.id);
-  const photoUrl = (item.images && item.images.length > 0)
-    ? item.images[0]
-    : "https://lh3.googleusercontent.com/aida-public/AB6AXuC3WtJjASTuugCYgHxZOGqKfPpqUcvguhWieK5Mvm5tCcbyQ7bKB7kz7szTviyEXkFwIdfZNx1KQ6F4zopOxfeYXE3jj_htHbD5L-DvL91sAnKSD5qhu407HtLDf9uJfOezId41tlx3YLEAMX-cAMSl8epYEspo_nPaSZxaCofubqop7dS3fmSPtLZkN3WpS-ACRq-qNQm5dxrBv1TtDuue_VYClj_JbeLFkssfFAo";
+  const photoUrl = item.images?.[0] || "";
 
   return `
     <article class="listing-card-lift bg-surface-container-lowest rounded-2xl overflow-hidden shadow-xs border border-border-subtle cursor-pointer flex flex-col justify-between" onclick="openListingDetail('${item.id}')">
       <!-- Image Thumbnail Slot -->
       <div class="relative w-full aspect-[4/3] bg-surface-container-low overflow-hidden">
-        <img src="${photoUrl}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy"/>
+        ${photoUrl ? `<img src="${photoUrl}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy"/>` : `<div class="w-full h-full flex flex-col items-center justify-center text-outline gap-1"><span class="material-symbols-outlined text-4xl">image</span><span class="text-[10px] font-semibold">No photo yet</span></div>`}
         <div class="absolute top-2.5 left-2.5 flex items-center gap-1">
-          <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-campus-emerald-dark font-bold text-[10px] shadow-xs">
-            <span class="material-symbols-outlined text-xs text-secondary filled">school</span>
-            <span>.edu</span>
-          </span>
+          <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-bold text-[10px] shadow-xs">Campus listing</span>
           <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-semibold text-[10px] shadow-xs">
             ${item.category}
           </span>
@@ -366,12 +331,10 @@ function createListingCardHTML(item) {
           <!-- Seller micro-badge -->
           <div class="flex items-center justify-between text-[11px] text-on-surface-variant mb-1">
             <span class="font-bold flex items-center gap-1 text-campus-emerald-dark truncate max-w-[140px]">
-              <span class="material-symbols-outlined text-xs filled text-secondary">verified</span>
-              <span>${item.seller_name || 'Alex Chen'}</span>
+              
+              <span>${item.seller_name || 'Campus member'}</span>
             </span>
-            <span class="text-tertiary font-bold flex items-center gap-0.5">
-              <span>★</span><span>${item.seller_rating || '4.9'}</span>
-            </span>
+            <span class="text-tertiary text-[10px]">Seller details pending</span>
           </div>
 
           <h3 class="font-bold text-sm text-on-surface line-clamp-1 leading-snug">${item.title}</h3>
@@ -384,10 +347,7 @@ function createListingCardHTML(item) {
             <span class="text-lg font-extrabold text-primary">$${Number(item.price).toFixed(0)}</span>
             <span class="text-[11px] text-outline font-semibold">${item.price_unit || '/item'}</span>
           </div>
-          <span class="text-[11px] text-outline font-semibold flex items-center gap-0.5">
-            <span class="material-symbols-outlined text-xs text-secondary">pin_drop</span>
-            <span>${item.distance || '0.3 mi'}</span>
-          </span>
+          <span class="text-[11px] text-outline font-semibold">${escapeHTML(item.pickup_location || "Pickup location unavailable")}</span>
         </div>
       </div>
     </article>
@@ -450,9 +410,6 @@ function openListingDetail(listingId) {
 
 function loadListingDetail(listingId) {
   let item = state.listings.find(l => l.id === listingId);
-  if (!item && window.SEED_LISTINGS) {
-    item = window.SEED_LISTINGS.find(l => l.id === listingId);
-  }
   if (!item) return;
 
   state.selectedListing = item;
@@ -487,28 +444,30 @@ function loadListingDetail(listingId) {
   }
 
   // Seller reputation stats
-  setText("detail-seller-rating", `★ ${item.seller_rating != null ? item.seller_rating : state.sellerStats.rating}`);
+  setText("detail-seller-rating", item.seller_rating != null ? `★ ${item.seller_rating}` : "No ratings yet");
   setText("detail-seller-deals", `${item.seller_deals != null ? item.seller_deals : 0} completed sales`);
 
   if (document.getElementById("detail-condition-tag")) {
-    document.getElementById("detail-condition-tag").textContent = item.condition || "Inspected • Excellent";
+    document.getElementById("detail-condition-tag").textContent = item.condition || "Condition not provided";
   }
   if (document.getElementById("detail-time-ago")) {
     document.getElementById("detail-time-ago").innerHTML = `
       <span class="material-symbols-outlined text-xs">schedule</span>
-      <span>${item.time_ago || '1 hour ago'}</span>
+      <span>${item.time_ago || "Date unavailable"}</span>
     `;
   }
 
   // Seller info
   if (document.getElementById("detail-seller-name")) {
-    document.getElementById("detail-seller-name").textContent = item.seller_name || "Alex Chen";
+    document.getElementById("detail-seller-name").textContent = item.seller_name || "Campus member";
   }
   if (document.getElementById("detail-seller-campus")) {
-    document.getElementById("detail-seller-campus").textContent = item.seller_campus || "UC Berkeley '25";
+    document.getElementById("detail-seller-campus").textContent = item.seller_campus || "Campus details unavailable";
   }
-  if (item.seller_avatar && document.getElementById("detail-seller-avatar")) {
-    document.getElementById("detail-seller-avatar").src = item.seller_avatar;
+  const sellerAvatar = document.getElementById("detail-seller-avatar");
+  if (sellerAvatar) {
+    if (item.seller_avatar) sellerAvatar.src = item.seller_avatar;
+    else sellerAvatar.removeAttribute("src");
   }
 
   // Heart state
@@ -519,9 +478,8 @@ function loadListingDetail(listingId) {
   }
 
   // Setup Image Carousel
-  currentDetailImages = (item.images && item.images.length > 0)
-    ? item.images
-    : ["https://lh3.googleusercontent.com/aida-public/AB6AXuCH9J_nhk_6YInUuaOuZk7oBn551ty6kpkII0M8cDGaWXuM7OIPXQLNtd4pwaQ30I5fNebvV53Fi7yYabmGU7Rkz1OOf1EYwenZ-lqV_Wc0McYSEv9kxUgHE4cleDM5OvYPFTXA0UofI0FlAyufxmQYSzYDsfqEA8zkrHg7Y7QFdFxyaihVRR2xsxLX_NdoFcdxeTSMP0-9iJNjfBaMhtYHZQRr5C-vcELnPpw40l4"];
+  currentDetailImages = item.images || [];
+  if (currentDetailImages.length === 0) currentDetailImages = [null];
 
   currentCarouselIndex = 0;
   renderCarouselTrack();
@@ -536,7 +494,7 @@ function renderCarouselTrack() {
 
   track.innerHTML = currentDetailImages.map(img => `
     <div class="w-full h-full flex-shrink-0 relative">
-      <img src="${img}" alt="Product Photo" class="w-full h-full object-cover"/>
+      ${img ? `<img src="${img}" alt="Listing photo" class="w-full h-full object-cover"/>` : `<div class="w-full h-full flex flex-col items-center justify-center bg-surface-container-low text-outline gap-2"><span class="material-symbols-outlined text-5xl">image</span><span class="text-xs font-semibold">No photo uploaded</span></div>`}
     </div>
   `).join("");
 
@@ -709,6 +667,11 @@ function handlePhotoUpload(event) {
 async function handleCreateListingSubmit(event) {
   event.preventDefault();
 
+  if (state.photos.length) {
+    showToast("Photo upload is not supported by the current API yet. Remove photos to publish.");
+    return;
+  }
+
   const title = document.getElementById("create-title").value;
   const category = document.getElementById("create-category").value;
   const price = parseFloat(document.getElementById("create-price").value);
@@ -752,36 +715,7 @@ async function handleCreateListingSubmit(event) {
       navigateTo("auth");
     } else {
       showToast("Notice: " + err.message);
-      // Fallback save to local listings array for presentation
-      const fallbackItem = {
-        id: "loc-" + Date.now(),
-        seller_id: "demo-user-1",
-        title,
-        category,
-        price,
-        price_unit: "/item",
-        pickup_location: location,
-        quantity,
-        description,
-        status: "active",
-        verified_seller: true,
-        seller_name: window.campusApi.user?.full_name || "You",
-        seller_rating: 5.0,
-        seller_deals: 1,
-        seller_campus: "UC Berkeley",
-        time_ago: "Just now",
-        distance: "0.1 mi",
-        images: state.photos.length > 0 ? state.photos.slice() : [
-          "https://lh3.googleusercontent.com/aida-public/AB6AXuC3WtJjASTuugCYgHxZOGqKfPpqUcvguhWieK5Mvm5tCcbyQ7bKB7kz7szTviyEXkFwIdfZNx1KQ6F4zopOxfeYXE3jj_htHbD5L-DvL91sAnKSD5qhu407HtLDf9uJfOezId41tlx3YLEAMX-cAMSl8epYEspo_nPaSZxaCofubqop7dS3fmSPtLZkN3WpS-ACRq-qNQm5dxrBv1TtDuue_VYClj_JbeLFkssfFAo"
-        ]
-      };
-      state.listings.unshift(fallbackItem);
-      state.photos = [];
-      renderPhotoSlots();
-      renderAllListingGrids();
-      renderDynamicUI();
-      showToast("Listing created locally and queued! ✓");
-      setTimeout(() => navigateTo("seller"), 500);
+      showToast("Listing was not published. Please retry when the API is available.");
     }
   } finally {
     btn.disabled = false;
@@ -812,9 +746,7 @@ function switchAuthTab(tab) {
 }
 
 function quickFillDemoStudent() {
-  document.getElementById("signin-email").value = "alex.chen@berkeley.edu";
-  document.getElementById("signin-password").value = "CampusHustle2026!Secure";
-  showToast("Pre-filled official student test account ⚡");
+  showToast("Sign in with the account you registered.");
 }
 
 async function handleSignInSubmit() {
@@ -881,8 +813,8 @@ async function handleRegisterSubmit() {
   }
 }
 
-function handleLogout() {
-  window.campusApi.logout();
+async function handleLogout() {
+  await window.campusApi.logout();
   initUserSessionUI();
   renderDynamicUI();
   showToast("Signed out of Campus Hustle");
@@ -911,21 +843,21 @@ function renderProfileView() {
   if (profName) profName.textContent = displayName;
   if (profEmail) profEmail.textContent = displayEmail;
   if (profCampus) profCampus.textContent = user
-    ? `${displayCampus} • Verified Student`
+    ? `${displayCampus} • ${user.campus_verified ? "Verified student" : "Not verified"}`
     : `${displayCampus} • Browse as guest`;
 
   // Verified badge reflects real session state
   const badge = document.getElementById("profile-verified-badge");
-  if (badge) badge.classList.toggle("hidden", !user);
+  if (badge) badge.classList.toggle("hidden", !user?.campus_verified);
 
   // Trust metrics derived from live deals + wishlist
   const { total, count } = dealTotals();
-  setText("profile-total-earned", fmtMoney(total));
-  setText("profile-deals-completed", String(count));
-  setText("profile-trust-rating", `${state.sellerStats.rating} ★`);
+  setText("profile-total-earned", count ? fmtMoney(total) : "—");
+  setText("profile-deals-completed", count ? String(count) : "—");
+  setText("profile-trust-rating", state.sellerStats.rating ? `${state.sellerStats.rating} ★` : "No ratings yet");
   setText("profile-saved-count", String(state.savedIds.size));
-  setText("profile-seller-subtitle", `${fmtMoneyShort(total)} Milestone & Listings`);
-  setText("profile-offers-subtitle", `${activeOffers().length} Competing Student Offers`);
+  setText("profile-seller-subtitle", count ? `${fmtMoneyShort(total)} recorded earnings` : "Sales data unavailable");
+  setText("profile-offers-subtitle", "Offers API not connected");
 
   // Token / session inspector
   setText("profile-token-status", window.campusApi.token ? "Active JWT" : "No session");
@@ -938,12 +870,11 @@ function getMyListings() {
   const user = window.campusApi.user;
   if (user) {
     const mine = state.listings.filter(l =>
-      l.seller_id === user.id || String(l.id).startsWith("loc-") || l.seller_name === user.full_name
+      l.seller_id === user.id
     );
     if (mine.length > 0) return mine;
   }
-  const seededMine = state.listings.filter(l => (l.seller_name || "Alex Chen") === "Alex Chen");
-  return seededMine.length > 0 ? seededMine : state.listings.slice(0, 4);
+  return [];
 }
 
 function renderSellerDashboard() {
@@ -952,12 +883,12 @@ function renderSellerDashboard() {
     .filter(d => new Date(d.date).toDateString() === new Date().toDateString())
     .reduce((s, d) => s + (Number(d.amount) || 0), 0);
 
-  setText("seller-revenue", fmtMoney(total));
+  setText("seller-revenue", count ? fmtMoney(total) : "—");
   setHTML("seller-revenue-delta", `<span class="material-symbols-outlined text-xs">trending_up</span> ${myToday > 0 ? `+${fmtMoneyShort(myToday)} today` : "No sales today"}`);
-  setText("seller-sold-trades", String(count));
+  setText("seller-sold-trades", count ? String(count) : "—");
   setText("seller-active-count", String(getMyListings().length));
-  setText("seller-rating", `${state.sellerStats.rating} ★`);
-  setText("seller-reviews", `from ${state.sellerStats.reviews} reviews`);
+  setText("seller-rating", state.sellerStats.rating ? `${state.sellerStats.rating} ★` : "No ratings yet");
+  setText("seller-reviews", state.sellerStats.reviews ? `from ${state.sellerStats.reviews} reviews` : "Ratings not available");
 
   // Milestone banner (level thresholds driven by real revenue)
   const tiers = [
@@ -969,7 +900,9 @@ function renderSellerDashboard() {
   const tier = tiers.find(t => total >= t.min) || tiers[tiers.length - 1];
   setText("seller-milestone-level", tier.level);
   setText("seller-milestone-title", tier.title);
-  setHTML("seller-milestone-text", `Milestone reached: <strong class="text-on-primary">${count} completed sales & ${fmtMoney(total)} earned</strong> on campus! Keep selling to unlock the next honor badge & priority explore placement.`);
+  setHTML("seller-milestone-text", count
+    ? `Based on ${count} recorded completed sales and ${fmtMoney(total)} in recorded earnings.`
+    : "Your seller milestones will appear here when completed-sale data is connected.");
 
   renderSellerChart();
 }
@@ -1055,7 +988,7 @@ function renderSellerStudio() {
   container.innerHTML = items.map(item => `
     <div class="bg-surface-container-low p-3.5 rounded-xl flex items-center justify-between gap-3 border border-border-subtle/40">
       <div class="flex items-center gap-3 min-w-0">
-        <img src="${(item.images && item.images[0]) || ''}" alt="${item.title}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 bg-surface-container"/>
+        <div class="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 bg-surface-container text-outline"><span class="material-symbols-outlined">image</span></div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-xs text-on-surface truncate">${item.title}</span>
@@ -1077,91 +1010,62 @@ function renderSellerStudio() {
 }
 
 async function quickPriceDrop(id) {
-  const item = state.listings.find(l => l.id === id);
+  const item = state.listings.find(listing => listing.id === id);
   if (!item || item.price <= 5) return;
-
   const oldPrice = item.price;
-  item.price = Math.max(1, item.price - 5);
 
   try {
-    await window.campusApi.updateListing(id, {
+    const updated = await window.campusApi.updateListing(id, {
       title: item.title,
       description: item.description,
       category: item.category,
-      price: item.price,
+      price: Math.max(1, oldPrice - 5),
       price_unit: item.price_unit,
       pickup_location: item.pickup_location,
       quantity: item.quantity
     });
-  } catch (e) {
-    // Offline / not signed in → keep optimistic local price
-    console.warn("Price drop synced locally only:", e.message);
-  }
-
-  renderSellerStudio();
-  renderAllListingGrids();
-  renderDynamicUI();
-  showToast(`Price dropped ${fmtMoneyShort(oldPrice)} → ${fmtMoneyShort(item.price)} to boost campus visibility! ⚡`);
-}
-
-async function deleteSellerItem(id) {
-  if (confirm("Remove this listing from campus marketplace?")) {
-    try {
-      await window.campusApi.deleteListing(id);
-    } catch (e) {}
-    state.listings = state.listings.filter(l => l.id !== id);
+    Object.assign(item, updated);
     renderSellerStudio();
     renderAllListingGrids();
     renderDynamicUI();
-    showToast("Listing removed successfully");
+    showToast(`Price updated from ${fmtMoneyShort(oldPrice)} to ${fmtMoneyShort(item.price)}.`);
+  } catch (error) {
+    showToast(`Price update failed: ${error.message}`);
+  }
+}
+
+async function deleteSellerItem(id) {
+  if (!confirm("Remove this listing from campus marketplace?")) return;
+  try {
+    await window.campusApi.deleteListing(id);
+    state.listings = state.listings.filter(listing => listing.id !== id);
+    renderSellerStudio();
+    renderAllListingGrids();
+    renderDynamicUI();
+    showToast("Listing removed successfully.");
+  } catch (error) {
+    showToast(`Could not remove listing: ${error.message}`);
   }
 }
 
 // ============================================================================
 // OFFERS VIEW (contextual rendering from live listing state)
 // ============================================================================
-const OFFER_PERSONAS = [
-  {
-    suffix: "top", buyerName: "Chloe Zhang", buyerMajor: "Cognitive Science '26", buyerRating: 4.9,
-    buyerAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCNYiVbFPMLFn3bhkaaOoWDcJwJuAwCZemgktsTo-z5Y-wcLLNMsEPZY1IhyAq3TbqL4IF3cDT6ESqlXkoavtlQTsrYiePK-IptMSWZZ_ba7I12TNnZurNR1TQnfl5t202i0fjdannsGkU_f7aqdMdoQCNSCW3g4uOALByeBoYi4N0r5EyknOFdWRdBXtJ9lCXGwccRMQzOCJIxiR9zhoAlcuRPmbYs6Mro4qtgkjk",
-    kind: "top", expires: "Auto-expires in 2h 45m",
-    message: "Hi! Can meet today at 4:30 PM at the campus library front entrance. Have cash or Venmo ready!"
-  },
-  {
-    suffix: "counter", buyerName: "Marcus Vance", buyerMajor: "Economics '25", buyerRating: 4.8,
-    buyerAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCuQi1ZABRLQVM-9Kh1xfE_1Szwlnkc3DE2_uSWVTbOMMVdLRERvcjL_FQ3k7piRckukcrPtmElsHTSN1g3fZGqoyYIqEYdhuRh65bqx5rRx3_jWuXiIiVD3tA8bnzWgNI8akdqNhtwYfXHbX-Vi6Q2t8eTuRFyeODKVIHOw_Yu6qc988VVtiwUyBAFQ6DRgi3dVqenhcTyLGTZN4TG4xXonu5UBxg5oqsj4Rv2Fs4",
-    kind: "counter", expires: "Counter offer",
-    message: "Can grab it right now at the dorm courtyard if you can do it for a bit less."
-  }
-];
-
 function findListingById(id) {
   if (!id) return null;
-  return state.listings.find(l => l.id === id)
-    || (window.SEED_LISTINGS || []).find(l => l.id === id)
-    || null;
+  return state.listings.find(l => l.id === id) || null;
 }
 
 function getOfferListing() {
   return findListingById(state.selectedListing?.id)
     || findListingById(state.chatListing?.id)
-    || (window.SEED_LISTINGS || []).find(l => l.title.startsWith("Calculus"))
     || state.listings[0]
     || null;
 }
 
-function bindOffersToListing(listing) {
-  if (!listing) return;
-  if (state.offers.length > 0 && state.offers[0].listingId === listing.id) return;
-
-  const ask = Number(listing.price) || 40;
-  state.offers = OFFER_PERSONAS.map((p, i) => ({
-    id: `offer-${listing.id}-${p.suffix}`,
-    listingId: listing.id,
-    amount: i === 0 ? ask : Math.max(1, Math.round((ask - 4) * 100) / 100),
-    active: true,
-    ...p
-  }));
+function bindOffersToListing() {
+  // The active backend does not expose an offers endpoint yet.
+  state.offers = [];
 }
 
 function renderOffersView() {
@@ -1210,7 +1114,7 @@ function renderOffersView() {
       <div class="py-8 text-center bg-surface-container-lowest rounded-2xl border border-border-subtle">
         <span class="material-symbols-outlined text-3xl text-outline mb-1">local_offer</span>
         <p class="text-sm font-bold text-on-surface">No active offers</p>
-        <p class="text-xs text-on-surface-variant mt-0.5">Share your listing to attract campus buyers.</p>
+        <p class="text-xs text-on-surface-variant mt-0.5">Offers will appear here after the backend offer service is connected.</p>
       </div>
     `;
     return;
@@ -1268,120 +1172,37 @@ function declineOffer(offerId) {
 // ============================================================================
 // DEAL LIFECYCLE — listing + offer → escrow deal → PIN → settlement
 // ============================================================================
-function createDealFromListing(listing, buyerName, amount) {
-  const user = window.campusApi.user;
-  const deal = {
-    txId: generateTxId(),
-    date: new Date().toISOString(),
-    itemTitle: listing?.title || "Campus marketplace item",
-    category: listing?.category || "Electronics",
-    buyerName: buyerName || "Campus Buyer",
-    buyerEmail: `${String(buyerName || "buyer").split(" ")[0].toLowerCase()}@berkeley.edu`,
-    sellerName: user?.full_name || listing?.seller_name || "Alex Chen",
-    sellerEmail: user?.email || "alex.chen@berkeley.edu",
-    amount: Number(amount) || Number(listing?.price) || 0,
-    qty: listing?.quantity || 1,
-    location: listing?.pickup_location || "Campus Safe Zone",
-    pin: generatePin(),
-    status: "escrow"
-  };
-  state.currentDeal = deal;
-  state.currentDealListing = listing || null;
-  return deal;
+function createDealFromListing() {
+  showToast("Deal creation is not connected to the backend yet.");
+  return null;
 }
 
 function activeDeal() {
   return state.lastSettledDeal || state.currentDeal || state.deals[0] || null;
 }
 
-function acceptOffer(offerId) {
-  const offer = state.offers.find(o => o.id === offerId);
-  if (!offer) return;
-
-  const listing = findListingById(offer.listingId);
-  offer.active = false;
-
-  createDealFromListing(listing, offer.buyerName, offer.amount);
-  pushNotification("primary", "★", `Offer accepted from ${offer.buyerName}`, `${fmtMoney(offer.amount)} escrow locked for ${listing?.title || "your item"}.`, "Just now");
-  renderDynamicUI();
-
-  showToast(`Offer accepted for ${fmtMoney(offer.amount)}! Locking escrow...`);
-  setTimeout(() => navigateTo("handover-pin"), 600);
+function acceptOffer() {
+  showToast("Offers are not connected to the backend yet.");
 }
 
 function lockDealHandover() {
-  const listing = state.selectedListing || state.chatListing || getOfferListing();
-  const listingChanged = listing && (!state.currentDealListing || state.currentDealListing.id !== listing.id);
-  if (!state.currentDeal || listingChanged) {
-    const bestOffer = activeOffers().find(o => !listing || o.listingId === listing.id);
-    createDealFromListing(listing, bestOffer?.buyerName, bestOffer?.amount || listing?.price);
-  }
-  renderDynamicUI();
-  showToast("Escrow deposit locked! Generating safe handover code...");
-  setTimeout(() => navigateTo("handover-pin"), 500);
+  showToast("Handover and escrow workflows are not connected to the backend yet.");
 }
 
 function openMakeOfferModal() {
-  const listing = state.selectedListing || getOfferListing();
-  if (!listing) {
-    showToast("Select a listing first");
-    return;
-  }
-  state.chatListing = listing;
-  navigateTo("offers");
-  showToast(`Make an offer on: ${listing.title}`);
+  showToast("Offers are coming after the backend offer endpoints are implemented.");
 }
 
 function openChatWithContext() {
-  if (state.selectedListing) state.chatListing = state.selectedListing;
-  navigateTo("chat");
+  showToast("Messaging is coming after the backend chat endpoints are implemented.");
 }
 
-function openOfferChat(offerId) {
-  const offer = state.offers.find(o => o.id === offerId);
-  if (!offer) return;
-  state.chatListing = findListingById(offer.listingId);
-  state.chatPeer = { name: offer.buyerName, meta: `${offer.buyerMajor} • Active Now` };
-  navigateTo("chat");
+function openOfferChat() {
+  showToast("Messaging is not connected to the backend yet.");
 }
 
 function sendChatMessage() {
-  const input = document.getElementById("chat-text-input");
-  const text = input?.value.trim();
-  if (!text) return;
-
-  const container = document.getElementById("chat-messages-container");
-  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-  // Append user bubble
-  const userMsg = document.createElement("div");
-  userMsg.className = "flex items-end gap-2 max-w-[85%] ml-auto justify-end";
-  userMsg.innerHTML = `
-    <div class="bg-primary text-on-primary p-3 rounded-2xl rounded-br-sm text-sm shadow-xs">
-      ${escapeHTML(text)}
-      <span class="block text-[10px] text-on-primary/70 mt-1 text-right">${timeStr} • Sent</span>
-    </div>
-  `;
-  container.appendChild(userMsg);
-  input.value = "";
-  container.scrollTop = container.scrollHeight;
-
-  // Simulated peer reply after short delay
-  const peer = state.chatPeer || { name: "Sarah Miller" };
-  const peerInitials = initialsOf(peer.name);
-  setTimeout(() => {
-    const reply = document.createElement("div");
-    reply.className = "flex items-end gap-2 max-w-[85%] self-start";
-    reply.innerHTML = `
-      <div class="w-7 h-7 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">${peerInitials}</div>
-      <div class="bg-surface-container-lowest p-3 rounded-2xl rounded-bl-sm text-sm text-on-surface shadow-xs border border-border-subtle">
-        Sounds great! I'll be at the campus safe zone entrance by the benches. See you there! 🤝
-        <span class="block text-[10px] text-outline mt-1 text-right">${timeStr}</span>
-      </div>
-    `;
-    container.appendChild(reply);
-    container.scrollTop = container.scrollHeight;
-  }, 900);
+  showToast("Messaging will be available when the chat API is connected.");
 }
 
 function sendQuickChatMessage(msg) {
@@ -1398,7 +1219,7 @@ function renderChatContext() {
 
   if (listing) {
     const peer = state.chatPeer || {
-      name: listing.seller_name || "Sarah Miller",
+      name: listing.seller_name || "Campus member",
       meta: `${listing.seller_campus || state.activeCampus} • Active Now`
     };
     setText("chat-peer-name", peer.name);
@@ -1422,12 +1243,16 @@ function renderChatContext() {
 }
 
 function copyHandoverPin() {
-  const pin = state.currentDeal?.pin || activeDeal()?.pin || generatePin();
+  const deal = state.currentDeal || activeDeal();
+  if (!deal?.pin) {
+    showToast("There is no active deal or handover PIN.");
+    return;
+  }
   if (navigator.clipboard) {
-    navigator.clipboard.writeText(pin);
-    showToast(`Handover PIN (${pin}) copied to clipboard! 📋`);
+    navigator.clipboard.writeText(deal.pin);
+    showToast("Handover PIN copied to clipboard.");
   } else {
-    showToast("PIN is: " + pin);
+    showToast("Clipboard access is unavailable.");
   }
 }
 
@@ -1436,7 +1261,14 @@ function copyHandoverPin() {
 // ============================================================================
 function renderHandoverView() {
   const deal = state.currentDeal || activeDeal();
-  if (!deal) return;
+  if (!deal) {
+    setText("handover-tx-id", "No active deal");
+    setText("handover-buyer-name", "—");
+    setText("handover-amount", "—");
+    setText("handover-pin-copy", "No PIN available");
+    setHTML("handover-pin-grid", `<p class="col-span-4 text-xs text-on-surface-variant text-center">A handover PIN will appear after a deal is created through the backend.</p>`);
+    return;
+  }
 
   setText("handover-tx-id", `#${deal.txId}`);
   setText("handover-buyer-name", deal.buyerName);
@@ -1465,23 +1297,7 @@ function closeReviewModal() {
 
 function submitHandoverReview() {
   closeReviewModal();
-
-  const deal = state.currentDeal;
-  if (deal) {
-    const settled = { ...deal, status: "settled", date: new Date().toISOString() };
-    state.deals.unshift(settled);
-    state.lastSettledDeal = settled;
-    state.currentDeal = null;
-    pushNotification("secondary", "✓", `Deal settled: ${settled.itemTitle}`, `${fmtMoney(settled.amount)} released with $0 platform fees.`, "Just now");
-    renderDynamicUI();
-    renderSellerStudio();
-  }
-
-  showToast("Review submitted & Verified! Releasing escrow...");
-  setTimeout(() => {
-    setText("payout-amount-text", fmtMoney(state.lastSettledDeal?.amount || 0));
-    document.getElementById("modal-payout-settled")?.classList.remove("hidden");
-  }, 400);
+  showToast("Reviews and settlement are not connected to the backend yet.");
 }
 
 function closePayoutModal() {
@@ -1493,20 +1309,41 @@ function closePayoutModal() {
 // ============================================================================
 function renderReceiptView() {
   const deal = activeDeal();
-  if (!deal) return;
+  if (!deal) {
+    setText("receipt-tx-id", "No transaction");
+    setText("receipt-item", "No transaction data available");
+    setText("receipt-location", "—");
+    setText("receipt-buyer", "—");
+    setText("receipt-seller", "—");
+    setText("receipt-price", "—");
+    setText("receipt-total", "—");
+    return;
+  }
 
   setText("receipt-tx-id", `#${deal.txId}`);
   setText("receipt-item", deal.itemTitle);
   setText("receipt-location", deal.location);
-  setText("receipt-buyer", `${deal.buyerName} (${deal.buyerEmail || "berkeley.edu"})`);
-  setText("receipt-seller", `${deal.sellerName} (${deal.sellerEmail || "berkeley.edu"})`);
+  setText("receipt-buyer", `${deal.buyerName} (${deal.buyerEmail || "—"})`);
+  setText("receipt-seller", `${deal.sellerName} (${deal.sellerEmail || "—"})`);
   setText("receipt-price", fmtMoney(deal.amount));
   setText("receipt-total", fmtMoney(deal.amount));
 }
 
 function renderPdfModal() {
   const deal = activeDeal();
-  if (!deal) return;
+  if (!deal) {
+    setText("pdf-modal-title", "No transaction");
+    setText("pdf-tx-id", "—");
+    setText("pdf-buyer-name", "—");
+    setText("pdf-buyer-email", "—");
+    setText("pdf-seller-name", "—");
+    setText("pdf-seller-email", "—");
+    setText("pdf-item", "No transaction data available");
+    setText("pdf-qty", "—");
+    setText("pdf-amount", "—");
+    setText("pdf-total", "—");
+    return;
+  }
 
   setText("pdf-modal-title", `#${deal.txId}`);
   setText("pdf-tx-id", `#${deal.txId}`);
@@ -1758,6 +1595,7 @@ function closeNotificationsModal() {
 }
 
 function openCampusModal() {
+  setText("campus-modal-current", window.campusApi.user?.campus_name || "No campus on your profile");
   document.getElementById("modal-campus-select")?.classList.remove("hidden");
 }
 function closeCampusModal() {
