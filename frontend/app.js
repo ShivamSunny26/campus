@@ -856,8 +856,8 @@ function renderProfileView() {
   setText("profile-deals-completed", count ? String(count) : "—");
   setText("profile-trust-rating", state.sellerStats.rating ? `${state.sellerStats.rating} ★` : "No ratings yet");
   setText("profile-saved-count", String(state.savedIds.size));
-  setText("profile-seller-subtitle", `${fmtMoneyShort(total)} Milestone & Listings`);
-  setText("profile-offers-subtitle", `${activeOffers().length} Competing Student Offers`);
+  setText("profile-seller-subtitle", count ? `${fmtMoneyShort(total)} recorded earnings` : "Sales data unavailable");
+  setText("profile-offers-subtitle", "Offers API not connected");
 
   // Token / session inspector
   setText("profile-token-status", window.campusApi.token ? "Active JWT" : "No session");
@@ -888,7 +888,7 @@ function renderSellerDashboard() {
   setText("seller-sold-trades", count ? String(count) : "—");
   setText("seller-active-count", String(getMyListings().length));
   setText("seller-rating", state.sellerStats.rating ? `${state.sellerStats.rating} ★` : "No ratings yet");
-  setText("seller-reviews", `from ${state.sellerStats.reviews} reviews`);
+  setText("seller-reviews", state.sellerStats.reviews ? `from ${state.sellerStats.reviews} reviews` : "Ratings not available");
 
   // Milestone banner (level thresholds driven by real revenue)
   const tiers = [
