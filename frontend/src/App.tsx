@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { api, clearSession, hasSession } from "./api";
 import type { Listing, ListingPayload, User } from "./types";
+import AdminDashboard from "./features/admin/AdminDashboard";
 
 const CATEGORIES = ["All", "Books", "Electronics", "Clothing", "Services", "Essentials", "Other"];
 
@@ -142,6 +143,11 @@ function App() {
     setProfileOpen(false);
   }
 
+  if (window.location.pathname.startsWith("/admin")) {
+    if (user?.role === "admin") return <AdminDashboard user={user} onLogout={handleLogout} onBack={() => window.location.assign("/")} />;
+    return <div className="admin-gate"><div><span className="brand-mark"><ShieldCheck size={21} /></span><h1>Admin access</h1><p>{user ? "This account does not have administrator permissions." : "Sign in with your administrator account to continue."}</p>{!user && <button className="button button-primary" onClick={() => openAuth("login")}>Administrator sign in</button>}<a href="/">Return to marketplace</a>{authOpen && <AuthDialog mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthOpen(false)} onSubmit={handleAuth} />}</div></div>;
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -153,6 +159,7 @@ function App() {
           <a className={!mineOnly ? "nav-link active" : "nav-link"} href="#marketplace" onClick={() => setMineOnly(false)}>Explore</a>
           <button className="nav-link" onClick={() => user ? setMineOnly(true) : openAuth()}>My listings</button>
           <a className="nav-link" href="#how-it-works">How it works</a>
+          {user?.role === "admin" && <a className="nav-link" href="/admin">Admin console</a>}
         </nav>
         <div className="top-actions">
           <span className={`api-status ${apiOnline === false ? "offline" : ""}`} title={apiOnline === null ? "Checking API" : apiOnline ? "API connected" : "API unavailable"}>

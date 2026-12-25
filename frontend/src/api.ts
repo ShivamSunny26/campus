@@ -160,3 +160,70 @@ export const api = {
     return request<void>(`/api/v1/listings/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
 };
+
+export interface AdminOverview {
+  total_users: number;
+  active_users: number;
+  total_listings: number;
+  active_listings: number;
+  open_reports: number;
+  total_reports: number;
+}
+export interface AdminUser {
+  id: string; full_name: string; email: string; campus_name: string; role: string;
+  campus_verified: boolean; is_active: boolean; is_banned: boolean; created_at: string;
+}
+export interface AdminListing {
+  id: string; seller_id: string; seller_name: string; seller_email: string; title: string;
+  description: string; category: string; price: string; status: string; quantity: number; created_at: string;
+}
+export interface AdminReport {
+  id: string; reporter_name: string; reporter_email: string; reported_user_id: string | null;
+  listing_id: string | null; reason: string; details: string | null; status: string; created_at: string;
+}
+export interface AdminAuditEvent {
+  id: string; actor_name: string; action: string; entity_type: string | null;
+  entity_id: string | null; ip_address: string | null; metadata: Record<string, unknown> | null; created_at: string;
+}
+export interface AdminPage<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export const adminApi = {
+  overview: () => request<AdminOverview>("/api/v1/admin/overview"),
+  users: (search = "", offset = 0) => request<AdminPage<AdminUser>>(
+    `/api/v1/admin/users?limit=25&offset=${offset}&search=${encodeURIComponent(search)}`
+  ),
+  updateUser: (id: string, payload: { is_active?: boolean; is_banned?: boolean }) =>
+    request<{ id: string; is_active: boolean; is_banned: boolean }>(
+      `/api/v1/admin/users/${encodeURIComponent(id)}/status`,
+      { method: "PATCH", body: JSON.stringify(payload) }
+    ),
+  listings: (status = "", search = "", offset = 0) => {
+    const params = new URLSearchParams({ limit: "25", offset: String(offset) });
+    if (status) params.set("status", status);
+    if (search) params.set("search", search);
+    return request<AdminPage<AdminListing>>(`/api/v1/admin/listings?${params.toString()}`);
+  },
+  updateListing: (id: string, status: "active" | "deleted") =>
+    request<{ id: string; status: string }>(
+      `/api/v1/admin/listings/${encodeURIComponent(id)}/status`,
+      { method: "PATCH", body: JSON.stringify({ status }) }
+    ),
+  reports: (status = "", offset = 0) => {
+    const params = new URLSearchParams({ limit: "25", offset: String(offset) });
+    if (status) params.set("status", status);
+    return request<AdminPage<AdminReport>>(`/api/v1/admin/reports?${params.toString()}`);
+  },
+  updateReport: (id: string, status: "open" | "reviewing" | "resolved" | "dismissed") =>
+    request<{ id: string; status: string }>(
+      `/api/v1/admin/reports/${encodeURIComponent(id)}/status`,
+      { method: "PATCH", body: JSON.stringify({ status }) }
+    ),
+  auditLogs: (offset = 0) => request<AdminPage<AdminAuditEvent>>(
+    `/api/v1/admin/audit-logs?limit=30&offset=${offset}`
+  )
+};
