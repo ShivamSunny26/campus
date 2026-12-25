@@ -248,7 +248,7 @@
       <div class="flex items-center justify-between pt-2">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-on-surface">Fresh Campus Listings</h2>
-          <p class="text-xs text-on-surface-variant">Live verified student listings nearby</p>
+          <p class="text-xs text-on-surface-variant">Listings retrieved from the campus marketplace API</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" class="text-xs font-bold text-primary hover:underline flex items-center gap-0.5" onclick="refreshListings()">
@@ -374,10 +374,7 @@
           <span class="material-symbols-outlined text-sm">school</span>
           <span>.EDU VERIFIED LISTING</span>
         </span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-semibold">
-          <span class="material-symbols-outlined text-xs text-tertiary">bolt</span>
-          <span>Fast Responder</span>
-        </span>
+        
         <span id="detail-condition-tag" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-electric-indigo-light text-primary text-xs font-semibold">
           <span>Condition not provided</span>
         </span>
@@ -451,7 +448,7 @@
           <div class="flex-1 min-w-0">
             <p class="text-xs font-bold text-on-surface">Campus Meetup & Handover Point</p>
             <p id="detail-location" class="text-sm font-semibold text-primary truncate">Moffitt Library 3rd Floor Safe Zone</p>
-            <p class="text-[11px] text-on-surface-variant mt-0.5">High-foot-traffic verified campus exchange zone. Inspected before payment.</p>
+            <p class="text-[11px] text-on-surface-variant mt-0.5">Confirm a safe public meetup location with the other student before exchanging an item.</p>
           </div>
         </div>
 
@@ -521,7 +518,7 @@
           <div class="bg-primary h-full rounded-full w-1/2"></div>
         </div>
         <p class="text-xs text-on-surface-variant">
-          Tip: Verified student listings with accurate photos sell 3× faster on campus!
+          Add clear details and an accurate pickup location to help other students.
         </p>
       </div>
 
@@ -630,10 +627,10 @@
             <span class="material-symbols-outlined text-secondary text-xl filled">verified</span>
             <div>
               <p class="text-xs font-bold text-on-surface">Seller verification</p>
-              <p class="text-[11px] text-on-surface-variant">Seller verification details are not available from the current API.</p>
+              <p class="text-[11px] text-on-surface-variant">The current API does not expose seller verification settings.</p>
             </div>
           </div>
-          <input type="checkbox" checked class="w-5 h-5 rounded text-primary focus:ring-primary accent-primary cursor-pointer"/>
+          <input type="checkbox" disabled class="w-5 h-5 rounded text-primary focus:ring-primary accent-primary cursor-not-allowed"/>
         </div>
 
         <!-- Action Buttons -->
@@ -686,14 +683,14 @@
           <label class="block text-xs font-bold text-on-surface">Campus Email</label>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined absolute left-3 text-outline text-lg pointer-events-none">mail</span>
-            <input id="signin-email" type="email" required placeholder="you@berkeley.edu" class="w-full h-12 pl-10 pr-4 rounded-xl bg-surface border border-border-subtle text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
+            <input id="signin-email" type="email" required placeholder="you@example.com" class="w-full h-12 pl-10 pr-4 rounded-xl bg-surface border border-border-subtle text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
           </div>
         </div>
 
         <div class="space-y-1">
           <div class="flex items-center justify-between">
             <label class="block text-xs font-bold text-on-surface">Password</label>
-            <span class="text-[11px] text-primary hover:underline cursor-pointer" onclick="showToast('Password reset link sent to student email')">Forgot password?</span>
+            <span class="text-[11px] text-primary hover:underline cursor-pointer" onclick="showToast('Password reset is not available yet.')">Forgot password?</span>
           </div>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined absolute left-3 text-outline text-lg pointer-events-none">lock</span>
@@ -728,7 +725,7 @@
           </div>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined absolute left-3 text-outline text-lg pointer-events-none">mail</span>
-            <input id="reg-email" type="email" required placeholder="alex@berkeley.edu" class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface border border-border-subtle text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
+            <input id="reg-email" type="email" required placeholder="name@example.com" class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface border border-border-subtle text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
           </div>
         </div>
 
@@ -1021,7 +1018,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1">
-          <button type="button" class="w-9 h-9 rounded-full hover:bg-surface-container flex items-center justify-center text-secondary" title="Verified Safe Zone">
+          <button type="button" class="w-9 h-9 rounded-full hover:bg-surface-container flex items-center justify-center text-secondary" title="Safety information">
             <span class="material-symbols-outlined text-xl">verified_user</span>
           </button>
           <button type="button" class="w-9 h-9 rounded-full hover:bg-surface-container flex items-center justify-center text-outline" onclick="navigateTo('dispute-report')">
