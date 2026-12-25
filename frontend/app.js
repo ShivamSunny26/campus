@@ -29,16 +29,6 @@ function daysAgoISO(days, hour = 12) {
   return d.toISOString();
 }
 
-// Seeded settlement history → drives profile stats, seller dashboard, chart & CSV
-const SEED_DEALS = [
-  { txId: "TX-8104-CAL", date: daysAgoISO(0, 10), itemTitle: "Calculus: Early Transcendentals (Stewart 9th)", category: "Books", buyerName: "Sarah Miller", buyerEmail: "sarah@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 40.00, location: "Moffitt Library 3rd Floor Safe Zone", qty: 1, status: "settled" },
-  { txId: "TX-8092-CAL", date: daysAgoISO(1, 14), itemTitle: "Sony WH-1000XM4 Headphones", category: "Electronics", buyerName: "Dev Anand", buyerEmail: "dev@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 140.00, location: "Student Union Quad", qty: 1, status: "settled" },
-  { txId: "TX-8041-CAL", date: daysAgoISO(2, 11), itemTitle: "TI-84 Plus CE Graphing Calculator", category: "Electronics", buyerName: "Chloe Zhang", buyerEmail: "chloe@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 65.00, location: "Campus Library Main Entrance", qty: 1, status: "settled" },
-  { txId: "TX-7990-CAL", date: daysAgoISO(3, 16), itemTitle: "Dorm Mini Fridge 3.2 Cu. Ft.", category: "Dorm Comfort", buyerName: "Marcus Vance", buyerEmail: "marcus@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 75.00, location: "Unit 1 Dorm Courtyard", qty: 1, status: "settled" },
-  { txId: "TX-7912-CAL", date: daysAgoISO(5, 13), itemTitle: "DBMS Complete Study Notes", category: "Books", buyerName: "Rahul Sharma", buyerEmail: "rahul@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 25.00, location: "Sproul Plaza Sather Gate", qty: 1, status: "settled" },
-  { txId: "TX-7855-CAL", date: daysAgoISO(9, 15), itemTitle: "Trek FX 2 Commuter Bike", category: "Bikes & Wheels", buyerName: "Maya Patel", buyerEmail: "maya@berkeley.edu", sellerName: "Alex Chen", sellerEmail: "alex.chen@berkeley.edu", amount: 180.00, location: "Campus Bike Co-op Safe Zone", qty: 1, status: "settled" }
-];
-
 const state = {
   currentView: "home",
   listings: [],
@@ -48,53 +38,31 @@ const state = {
   sortBy: "newest",
   maxPrice: 360,
   verifiedOnly: true,
-  savedIds: loadPersistedSet(STORAGE_KEYS.saved) || new Set(["d4be1705-4b73-4313-8445-191dde1e17f1", "f812a344-9911-4cd2-8bb1-e1248c849201"]),
+  savedIds: loadPersistedSet(STORAGE_KEYS.saved) || new Set(),
   photos: [],
-  deals: SEED_DEALS.slice(),
+  deals: [],
   lastSettledDeal: null,
-  sellerStats: { rating: 4.9, reviews: 22 },
+  sellerStats: { rating: null, reviews: 0 },
   currentDeal: null,
   currentDealListing: null,
   chatListing: null,
-  notifications: [
-    { id: "n1", tone: "secondary", icon: "✓", title: "Deal confirmed with Sarah Miller", body: "Calculus textbook ready for PIN exchange at Moffitt.", time: "5 min ago", read: false },
-    { id: "n2", tone: "primary", icon: "★", title: "New Offer from Chloe Zhang ($40)", body: "Full asking price offered with instant escrow deposit.", time: "24 min ago", read: false }
-  ],
+  notifications: [],
   offers: [],
-  activeCampus: localStorage.getItem(STORAGE_KEYS.campus) || "UC Berkeley"
+  activeCampus: localStorage.getItem(STORAGE_KEYS.campus) || "Your campus"
 };
 
-// Seed offers bound to the Calculus listing (offers are contextual to a listing)
-function seedOffers() {
-  const calc = (window.SEED_LISTINGS || []).find(l => l.title.startsWith("Calculus"));
-  const listingId = calc ? calc.id : ((window.SEED_LISTINGS || [])[0] || {}).id;
-  const askPrice = calc ? calc.price : 40;
-  state.offers = [
-    {
-      id: "o1", listingId,
-      buyerName: "Chloe Zhang", buyerMajor: "Cognitive Science '26", buyerRating: 4.9,
-      buyerAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCNYiVbFPMLFn3bhkaaOoWDcJwJuAwCZemgktsTo-z5Y-wcLLNMsEPZY1IhyAq3TbqL4IF3cDT6ESqlXkoavtlQTsrYiePK-IptMSWZZ_ba7I12TNnZurNR1TQnfl5t202i0fjdannsGkU_f7aqdMdoQCNSCW3g4uOALByeBoYi4N0r5EyknOFdWRdBXtJ9lCXGwccRMQzOCJIxiR9zhoAlcuRPmbYs6Mro4qtgkjk",
-      amount: askPrice, kind: "top",
-      message: "Hi! Can meet today at 4:30 PM at Moffitt Library front entrance. Have cash or Venmo ready!",
-      expires: "Auto-expires in 2h 45m", active: true
-    },
-    {
-      id: "o2", listingId,
-      buyerName: "Marcus Vance", buyerMajor: "Economics '25", buyerRating: 4.8,
-      buyerAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCuQi1ZABRLQVM-9Kh1xfE_1Szwlnkc3DE2_uSWVTbOMMVdLRERvcjL_FQ3k7piRckukcrPtmElsHTSN1g3fZGqoyYIqEYdhuRh65bqx5rRx3_jWuXiIiVD3tA8bnzWgNI8akdqNhtwYfXHbX-Vi6Q2t8eTuRFyeODKVIHOw_Yu6qc988VVtiwUyBAFQ6DRgi3dVqenhcTyLGTZN4TG4xXonu5UBxg5oqsj4Rv2Fs4",
-      amount: Math.max(1, Math.round((askPrice - 4) * 100) / 100), kind: "counter",
-      message: "Can grab it right now at Unit 1 courtyard if you can do it for a bit less.",
-      expires: "Counter offer", active: true
-    }
-  ];
-}
-
-// ============================================================================
 // INITIALIZATION & LIFECYCLE
 // ============================================================================
 document.addEventListener("DOMContentLoaded", async () => {
-  seedOffers();
   initRouter();
+  if (window.campusApi.token) {
+    try {
+      await window.campusApi.getMe();
+      state.activeCampus = window.campusApi.user.campus_name || state.activeCampus;
+    } catch (error) {
+      window.campusApi.clearSession();
+    }
+  }
   initUserSessionUI();
   await loadListings();
   testBackendConnection();
@@ -185,7 +153,7 @@ async function loadListings(category = null) {
     renderAllListingGrids();
   } catch (err) {
     console.error("Error loading listings:", err);
-    state.listings = window.SEED_LISTINGS || [];
+    state.listings = [];
     renderAllListingGrids();
   }
   renderDynamicUI();
@@ -367,11 +335,9 @@ function createListingCardHTML(item) {
           <div class="flex items-center justify-between text-[11px] text-on-surface-variant mb-1">
             <span class="font-bold flex items-center gap-1 text-campus-emerald-dark truncate max-w-[140px]">
               <span class="material-symbols-outlined text-xs filled text-secondary">verified</span>
-              <span>${item.seller_name || 'Alex Chen'}</span>
+              <span>${item.seller_name || 'Campus member'}</span>
             </span>
-            <span class="text-tertiary font-bold flex items-center gap-0.5">
-              <span>★</span><span>${item.seller_rating || '4.9'}</span>
-            </span>
+            <span class="text-tertiary text-[10px]">Seller details pending</span>
           </div>
 
           <h3 class="font-bold text-sm text-on-surface line-clamp-1 leading-snug">${item.title}</h3>
@@ -450,9 +416,6 @@ function openListingDetail(listingId) {
 
 function loadListingDetail(listingId) {
   let item = state.listings.find(l => l.id === listingId);
-  if (!item && window.SEED_LISTINGS) {
-    item = window.SEED_LISTINGS.find(l => l.id === listingId);
-  }
   if (!item) return;
 
   state.selectedListing = item;
@@ -502,10 +465,10 @@ function loadListingDetail(listingId) {
 
   // Seller info
   if (document.getElementById("detail-seller-name")) {
-    document.getElementById("detail-seller-name").textContent = item.seller_name || "Alex Chen";
+    document.getElementById("detail-seller-name").textContent = item.seller_name || "Campus member";
   }
   if (document.getElementById("detail-seller-campus")) {
-    document.getElementById("detail-seller-campus").textContent = item.seller_campus || "UC Berkeley '25";
+    document.getElementById("detail-seller-campus").textContent = item.seller_campus || "Campus member";
   }
   if (item.seller_avatar && document.getElementById("detail-seller-avatar")) {
     document.getElementById("detail-seller-avatar").src = item.seller_avatar;
@@ -752,36 +715,7 @@ async function handleCreateListingSubmit(event) {
       navigateTo("auth");
     } else {
       showToast("Notice: " + err.message);
-      // Fallback save to local listings array for presentation
-      const fallbackItem = {
-        id: "loc-" + Date.now(),
-        seller_id: "demo-user-1",
-        title,
-        category,
-        price,
-        price_unit: "/item",
-        pickup_location: location,
-        quantity,
-        description,
-        status: "active",
-        verified_seller: true,
-        seller_name: window.campusApi.user?.full_name || "You",
-        seller_rating: 5.0,
-        seller_deals: 1,
-        seller_campus: "UC Berkeley",
-        time_ago: "Just now",
-        distance: "0.1 mi",
-        images: state.photos.length > 0 ? state.photos.slice() : [
-          "https://lh3.googleusercontent.com/aida-public/AB6AXuC3WtJjASTuugCYgHxZOGqKfPpqUcvguhWieK5Mvm5tCcbyQ7bKB7kz7szTviyEXkFwIdfZNx1KQ6F4zopOxfeYXE3jj_htHbD5L-DvL91sAnKSD5qhu407HtLDf9uJfOezId41tlx3YLEAMX-cAMSl8epYEspo_nPaSZxaCofubqop7dS3fmSPtLZkN3WpS-ACRq-qNQm5dxrBv1TtDuue_VYClj_JbeLFkssfFAo"
-        ]
-      };
-      state.listings.unshift(fallbackItem);
-      state.photos = [];
-      renderPhotoSlots();
-      renderAllListingGrids();
-      renderDynamicUI();
-      showToast("Listing created locally and queued! ✓");
-      setTimeout(() => navigateTo("seller"), 500);
+      showToast("Listing was not published. Please retry when the API is available.");
     }
   } finally {
     btn.disabled = false;
@@ -812,9 +746,7 @@ function switchAuthTab(tab) {
 }
 
 function quickFillDemoStudent() {
-  document.getElementById("signin-email").value = "alex.chen@berkeley.edu";
-  document.getElementById("signin-password").value = "CampusHustle2026!Secure";
-  showToast("Pre-filled official student test account ⚡");
+  showToast("Sign in with the account you registered.");
 }
 
 async function handleSignInSubmit() {
@@ -942,8 +874,7 @@ function getMyListings() {
     );
     if (mine.length > 0) return mine;
   }
-  const seededMine = state.listings.filter(l => (l.seller_name || "Alex Chen") === "Alex Chen");
-  return seededMine.length > 0 ? seededMine : state.listings.slice(0, 4);
+  return [];
 }
 
 function renderSellerDashboard() {
@@ -1137,15 +1068,12 @@ const OFFER_PERSONAS = [
 
 function findListingById(id) {
   if (!id) return null;
-  return state.listings.find(l => l.id === id)
-    || (window.SEED_LISTINGS || []).find(l => l.id === id)
-    || null;
+  return state.listings.find(l => l.id === id) || null;
 }
 
 function getOfferListing() {
   return findListingById(state.selectedListing?.id)
     || findListingById(state.chatListing?.id)
-    || (window.SEED_LISTINGS || []).find(l => l.title.startsWith("Calculus"))
     || state.listings[0]
     || null;
 }
@@ -1277,7 +1205,7 @@ function createDealFromListing(listing, buyerName, amount) {
     category: listing?.category || "Electronics",
     buyerName: buyerName || "Campus Buyer",
     buyerEmail: `${String(buyerName || "buyer").split(" ")[0].toLowerCase()}@berkeley.edu`,
-    sellerName: user?.full_name || listing?.seller_name || "Alex Chen",
+    sellerName: user?.full_name || listing?.seller_name || "Campus member",
     sellerEmail: user?.email || "alex.chen@berkeley.edu",
     amount: Number(amount) || Number(listing?.price) || 0,
     qty: listing?.quantity || 1,
