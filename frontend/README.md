@@ -1,73 +1,55 @@
-# Campus Hustle Frontend
+# Campus Hustle — Frontend
 
-Campus Hustle is a responsive, static-hosted single-page marketplace UI. This update preserves the existing visual design and connects the currently implemented flows to the FastAPI backend.
+A mobile-first campus marketplace built with **Vite, React, and TypeScript**. The interface keeps the original Campus Hustle visual identity: electric indigo, campus emerald, soft surfaces, and Plus Jakarta Sans.
 
-## Active backend integration
+## Requirements
 
-The frontend currently uses these registered backend routes:
+- Node.js 20+
+- npm
+- The Campus Hustle FastAPI backend
 
-| Feature | Endpoint | Status |
-|---|---|---|
-| Health check | `GET /health` | Connected |
-| Register | `POST /api/v1/auth/register` | Connected |
-| Sign in | `POST /api/v1/auth/login` | Connected |
-| Refresh session | `POST /api/v1/auth/refresh` | Connected |
-| Sign out | `POST /api/v1/auth/logout` | Connected |
-| Current user | `GET /api/v1/auth/me` | Connected |
-| List listings | `GET /api/v1/listings` | Connected |
-| Listing details | `GET /api/v1/listings/{id}` | Connected |
-| Create listing | `POST /api/v1/listings` | Connected |
-| Update listing | `PATCH /api/v1/listings/{id}` | Connected |
-| Delete listing | `DELETE /api/v1/listings/{id}` | Connected |
+## Setup
 
-The API client uses the Vercel same-origin rewrite in deployed environments and the configured Render API URL for localhost development. JWT access tokens are attached to protected requests. Expired access tokens trigger a refresh attempt; if refresh fails, the local session is cleared.
-
-## Important backend limitations
-
-The current active API router does not yet expose endpoints for listing images, favourites, offers, conversations/messages, deals, handover PINs, reviews, payouts, or notifications.
-
-The frontend therefore:
-- Does not merge hardcoded sample listings into API results.
-- Does not create a fake user profile if `/auth/me` fails.
-- Does not show fabricated seller ratings, locations, or product photos.
-- Blocks image publishing until an image-upload endpoint is available.
-- Keeps saved items in this browser only; they are not synced to the account.
-- Shows offers, chat, escrow, and settlement as unavailable until their backend routes are implemented.
-
-## Project structure
-
-```text
-frontend/
-├── api.js        # FastAPI client, JWT session lifecycle and listing methods
-├── app.js        # SPA navigation, view state and UI rendering
-├── index.html    # Existing Campus Hustle screens and visual markup
-├── styles.css    # Responsive design refinements
-├── package.json  # Static frontend metadata
-└── vercel.json   # API and SPA rewrites for Vercel
+```bash
+npm install
+npm run dev
 ```
 
-## Build check
+Vite starts at http://localhost:5173. Requests to `/api/*` and `/health` are proxied to the configured Render backend during local development.
 
-Run the JavaScript syntax check from the `frontend` directory:
+## Build
 
 ```bash
 npm run build
+npm run preview
 ```
 
-## Local development
+## Environment
 
-Run a static server from the `frontend` directory:
+Set `VITE_API_BASE_URL` only when the API is hosted at a different base URL. Leave it empty to use same-origin requests (recommended with the Vite proxy and Vercel rewrites).
 
-```bash
-python -m http.server 2501
-```
+## Current backend integration
 
-Open `http://localhost:2501`. Localhost requests use the configured Render API URL. Ensure the backend CORS allowlist includes the local origin.
+The frontend uses only routes currently registered by the backend:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | API availability |
+| POST | `/api/v1/auth/register` | Create account |
+| POST | `/api/v1/auth/login` | Sign in |
+| POST | `/api/v1/auth/refresh` | Refresh session |
+| POST | `/api/v1/auth/logout` | Sign out |
+| GET | `/api/v1/auth/me` | Current account |
+| GET | `/api/v1/listings` | Browse active listings |
+| GET | `/api/v1/listings/{id}` | Listing details |
+| POST | `/api/v1/listings` | Publish listing |
+| PATCH | `/api/v1/listings/{id}` | Update listing (backend currently expects the complete listing payload) |
+| DELETE | `/api/v1/listings/{id}` | Soft-delete listing |
+
+The current UI supports account registration/sign-in, browsing, category filtering, search, publishing a listing, viewing the signed-in user's listings, and deleting the user's own listing.
+
+Image uploads, favourites sync, chat, offers, deals, reviews, payouts, and notifications are intentionally not presented as working features because their routes are not currently registered in the backend.
 
 ## Deployment
 
-Deploy the `frontend` directory as a static site on Vercel, or deploy the repository using the root Vercel configuration. The Vercel rewrite proxies `/api/*` and `/health` to the Render backend.
-
-## Next backend work
-
-To make the remaining screens fully data-driven, implement and register API routes for media uploads, favourites, offers, conversations, messages, deals, handover verification, reviews and notifications. Then connect those routes through `api.js` and replace the current unavailable-state messages with real server state.
+Deploy this directory as the Vercel project root. The included rewrites proxy API and health requests to the Render backend and route client-side paths to the Vite entry page. Configure the backend CORS allowlist for the deployed frontend origin if requests are made cross-origin.

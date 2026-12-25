@@ -1,17 +1,23 @@
 {
-  "name": "campus-hustle-ui",
-  "version": "1.0.0",
+  "name": "campus-hustle-frontend",
   "private": true,
-  "description": "Campus Hustle - High-Trust Peer-to-Peer Student Marketplace UI",
+  "version": "2.0.0",
+  "type": "module",
   "scripts": {
-    "build": "node --check api.js && node --check app.js"
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0"
   },
-  "keywords": [
-    "campus-marketplace",
-    "fastapi",
-    "tailwind",
-    "vercel"
-  ],
-  "author": "Campus Hustle Team",
-  "license": "MIT"
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  }
 }
