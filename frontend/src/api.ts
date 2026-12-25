@@ -195,35 +195,35 @@ export interface AdminPage<T> {
 export const adminApi = {
   overview: () => request<AdminOverview>("/api/v1/admin/overview"),
   users: (search = "", offset = 0) => request<AdminPage<AdminUser>>(
-    \`/api/v1/admin/users?limit=25&offset=\${offset}&search=\${encodeURIComponent(search)}\`
+    `/api/v1/admin/users?limit=25&offset=${offset}&search=${encodeURIComponent(search)}`
   ),
   updateUser: (id: string, payload: { is_active?: boolean; is_banned?: boolean }) =>
     request<{ id: string; is_active: boolean; is_banned: boolean }>(
-      \`/api/v1/admin/users/\${encodeURIComponent(id)}/status\`,
+      `/api/v1/admin/users/${encodeURIComponent(id)}/status`,
       { method: "PATCH", body: JSON.stringify(payload) }
     ),
   listings: (status = "", search = "", offset = 0) => {
     const params = new URLSearchParams({ limit: "25", offset: String(offset) });
     if (status) params.set("status", status);
     if (search) params.set("search", search);
-    return request<AdminPage<AdminListing>>(\`/api/v1/admin/listings?\${params.toString()}\`);
+    return request<AdminPage<AdminListing>>(`/api/v1/admin/listings?${params.toString()}`);
   },
   updateListing: (id: string, status: "active" | "deleted") =>
     request<{ id: string; status: string }>(
-      \`/api/v1/admin/listings/\${encodeURIComponent(id)}/status\`,
+      `/api/v1/admin/listings/${encodeURIComponent(id)}/status`,
       { method: "PATCH", body: JSON.stringify({ status }) }
     ),
   reports: (status = "", offset = 0) => {
     const params = new URLSearchParams({ limit: "25", offset: String(offset) });
     if (status) params.set("status", status);
-    return request<AdminPage<AdminReport>>(\`/api/v1/admin/reports?\${params.toString()}\`);
+    return request<AdminPage<AdminReport>>(`/api/v1/admin/reports?${params.toString()}`);
   },
   updateReport: (id: string, status: "open" | "reviewing" | "resolved" | "dismissed") =>
     request<{ id: string; status: string }>(
-      \`/api/v1/admin/reports/\${encodeURIComponent(id)}/status\`,
+      `/api/v1/admin/reports/${encodeURIComponent(id)}/status`,
       { method: "PATCH", body: JSON.stringify({ status }) }
     ),
   auditLogs: (offset = 0) => request<AdminPage<AdminAuditEvent>>(
-    \`/api/v1/admin/audit-logs?limit=30&offset=\${offset}\`
+    `/api/v1/admin/audit-logs?limit=30&offset=${offset}`
   )
 };

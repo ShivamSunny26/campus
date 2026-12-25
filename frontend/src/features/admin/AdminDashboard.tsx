@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   Activity, ArrowLeft, Ban, BookOpen, CheckCircle2, ChevronLeft, ChevronRight,
   CircleAlert, ClipboardList, LayoutDashboard, LoaderCircle, LogOut, Package,
@@ -162,10 +162,10 @@ function AdminDashboard({ user, onLogout, onBack }: { user: User; onLogout: () =
   </div>;
 }
 
-function StatCard({ icon, label, value, detail, warning = false }: { icon: React.ReactNode; label: string; value: number; detail: string; warning?: boolean }) {
+function StatCard({ icon, label, value, detail, warning = false }: { icon: ReactNode; label: string; value: number; detail: string; warning?: boolean }) {
   return <article className={warning ? "admin-stat-card warning" : "admin-stat-card"}><div className="admin-stat-top"><span>{label}</span><i>{icon}</i></div><strong>{value.toLocaleString("en-IN")}</strong><small>{detail}</small></article>;
 }
-function QuickLink({ icon, title, text, onClick }: { icon: React.ReactNode; title: string; text: string; onClick: () => void }) {
+function QuickLink({ icon, title, text, onClick }: { icon: ReactNode; title: string; text: string; onClick: () => void }) {
   return <button className="admin-quick-link" onClick={onClick}><i>{icon}</i><span><strong>{title}</strong><small>{text}</small></span><ChevronRight size={16} /></button>;
 }
 function StatusPill({ status }: { status: string }) {
