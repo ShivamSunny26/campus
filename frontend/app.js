@@ -448,12 +448,12 @@ function loadListingDetail(listingId) {
   setText("detail-seller-deals", `${item.seller_deals != null ? item.seller_deals : 0} completed sales`);
 
   if (document.getElementById("detail-condition-tag")) {
-    document.getElementById("detail-condition-tag").textContent = item.condition || "Inspected • Excellent";
+    document.getElementById("detail-condition-tag").textContent = item.condition || "Condition not provided";
   }
   if (document.getElementById("detail-time-ago")) {
     document.getElementById("detail-time-ago").innerHTML = `
       <span class="material-symbols-outlined text-xs">schedule</span>
-      <span>${item.time_ago || '1 hour ago'}</span>
+      <span>${item.time_ago || "Date unavailable"}</span>
     `;
   }
 
@@ -462,7 +462,7 @@ function loadListingDetail(listingId) {
     document.getElementById("detail-seller-name").textContent = item.seller_name || "Campus member";
   }
   if (document.getElementById("detail-seller-campus")) {
-    document.getElementById("detail-seller-campus").textContent = item.seller_campus || "Campus member";
+    document.getElementById("detail-seller-campus").textContent = item.seller_campus || "Campus details unavailable";
   }
   if (item.seller_avatar && document.getElementById("detail-seller-avatar")) {
     document.getElementById("detail-seller-avatar").src = item.seller_avatar;
