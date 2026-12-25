@@ -148,15 +148,17 @@ function navigateTo(viewName, params = {}, updateHash = true) {
 // ============================================================================
 async function loadListings(category = null) {
   try {
-    const list = await window.campusApi.getListings(category);
-    state.listings = list;
+    state.listings = await window.campusApi.getListings(category);
     renderAllListingGrids();
-  } catch (err) {
-    console.error("Error loading listings:", err);
+    renderDynamicUI();
+    return true;
+  } catch (error) {
+    console.error("Error loading listings:", error);
     state.listings = [];
     renderAllListingGrids();
+    renderDynamicUI();
+    return false;
   }
-  renderDynamicUI();
 }
 
 // ============================================================================
@@ -226,7 +228,7 @@ function renderDynamicUI() {
 }
 
 function renderFeedStats() {
-  setText("campus-feed-subtext", `${state.activeCampus} • ${state.listings.length} listings live today`);
+  setText("campus-feed-subtext", `${state.activeCampus} • ${state.listings.length} active listings`);
   setText("header-campus-name", state.activeCampus);
 }
 
@@ -240,9 +242,9 @@ function renderNavBadges() {
 }
 
 async function refreshListings() {
-  showToast("Syncing with live campus database...");
-  await loadListings(state.activeCategory);
-  showToast("Listings up to date! ✓");
+  showToast("Syncing with the campus marketplace...");
+  const synced = await loadListings(state.activeCategory);
+  showToast(synced ? "Listings are up to date." : "Could not sync listings. Please try again.");
 }
 
 async function testBackendConnection() {
@@ -260,8 +262,8 @@ async function testBackendConnection() {
     if (profStatus) profStatus.textContent = `200 OK • Online (${result.latency}ms)`;
   } else {
     dot.className = "w-2 h-2 rounded-full bg-tertiary";
-    text.textContent = "Connecting to Render...";
-    if (profStatus) profStatus.textContent = "Connecting (Waking up Render free instance)";
+    text.textContent = "API unavailable";
+    if (profStatus) profStatus.textContent = "API unavailable • retry to check connection";
   }
 }
 
