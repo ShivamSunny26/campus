@@ -813,8 +813,8 @@ async function handleRegisterSubmit() {
   }
 }
 
-function handleLogout() {
-  window.campusApi.logout();
+async function handleLogout() {
+  await window.campusApi.logout();
   initUserSessionUI();
   renderDynamicUI();
   showToast("Signed out of Campus Hustle");
