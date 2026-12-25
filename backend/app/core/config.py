@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     )
     ALLOWED_HOSTS: list[str] = ["localhost", "127.0.0.1"]
 
+    # Only these identities may promote existing users to admin.
+    # Empty by default: admin creation is denied unless explicitly configured.
+    ADMIN_CREATOR_EMAILS: Annotated[list[str], NoDecode] = Field(default_factory=list)
+
     RATE_LIMIT_ENABLED: bool = True
     LOGIN_RATE_LIMIT: int = 5
     LOGIN_RATE_WINDOW_SECONDS: int = 60
@@ -45,12 +49,14 @@ class Settings(BaseSettings):
             raise ValueError("SECRET_KEY must be at least 32 bytes")
         return v
 
-    @field_validator("CORS_ORIGINS", mode="before")
+    @field_validator("CORS_ORIGINS", "ADMIN_CREATOR_EMAILS", mode="before")
     @classmethod
-    def parse_origins(cls, v):
+    def parse_comma_separated_values(cls, v):
         if isinstance(v, str):
-            return [origin.strip() for origin in v.split(",") if origin.strip()]
-        return v
+            values = [value.strip() for value in v.split(",") if value.strip()]
+        else:
+            values = v or []
+        return [value.lower() for value in values]
 
     @model_validator(mode="after")
     def build_redis_url(self):
