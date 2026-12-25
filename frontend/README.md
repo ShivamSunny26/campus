@@ -46,6 +46,14 @@ frontend/
 └── vercel.json   # API and SPA rewrites for Vercel
 ```
 
+## Build check
+
+Run the JavaScript syntax check from the `frontend` directory:
+
+```bash
+npm run build
+```
+
 ## Local development
 
 Run a static server from the `frontend` directory:
