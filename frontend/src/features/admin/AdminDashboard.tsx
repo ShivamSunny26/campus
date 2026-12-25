@@ -100,9 +100,9 @@ function AdminDashboard({ user, onLogout, onBack }: { user: User; onLogout: () =
       {section === "overview" && overview && <section className="admin-content">
         <div className="admin-welcome"><div><span className="admin-eyebrow">PLATFORM PULSE</span><h2>Good to see you, {user.full_name.split(" ")[0]}.</h2><p>Here is what is happening across your campus marketplace.</p></div><div className="welcome-icon"><Activity size={28} /></div></div>
         <div className="admin-stat-grid">
-          <StatCard icon={<Users />} label="Total users" value={overview.total_users} detail={\`\${overview.active_users} active accounts\`} />
-          <StatCard icon={<ShoppingBag />} label="All listings" value={overview.total_listings} detail={\`\${overview.active_listings} currently active\`} />
-          <StatCard icon={<CircleAlert />} label="Open reports" value={overview.open_reports} detail={\`\${overview.total_reports} reports received\`} warning={overview.open_reports > 0} />
+          <StatCard icon={<Users />} label="Total users" value={overview.total_users} detail={`${overview.active_users} active accounts`} />
+          <StatCard icon={<ShoppingBag />} label="All listings" value={overview.total_listings} detail={`${overview.active_listings} currently active`} />
+          <StatCard icon={<CircleAlert />} label="Open reports" value={overview.open_reports} detail={`${overview.total_reports} reports received`} warning={overview.open_reports > 0} />
           <StatCard icon={<Shield />} label="Active users" value={overview.active_users} detail="Accounts currently able to sign in" />
         </div>
         <div className="admin-overview-bottom">
@@ -170,7 +170,7 @@ function QuickLink({ icon, title, text, onClick }: { icon: ReactNode; title: str
 }
 function StatusPill({ status }: { status: string }) {
   const normalized = status.toLowerCase();
-  return <span className={\`admin-status \${normalized}\`}><i />{status.replaceAll("_", " ")}</span>;
+  return <span className={`admin-status ${normalized}`}><i />{status.replaceAll("_", " ")}</span>;
 }
 function EmptyRow({ columns, text }: { columns: number; text: string }) {
   return <tr><td colSpan={columns} className="admin-empty-row">{text}</td></tr>;
