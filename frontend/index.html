@@ -110,7 +110,7 @@
         <!-- Campus Selector Pill -->
         <button id="campus-picker-btn" type="button" class="flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors max-w-[170px] xs:max-w-[210px] text-xs font-semibold shadow-xs">
           <span class="material-symbols-outlined text-secondary text-sm flex-shrink-0">location_on</span>
-          <span id="header-campus-name" class="truncate text-on-surface">UC Berkeley</span>
+          <span id="header-campus-name" class="truncate text-on-surface">Your campus</span>
           <span class="material-symbols-outlined text-xs flex-shrink-0 text-outline">expand_more</span>
         </button>
       </div>
@@ -304,7 +304,7 @@
           </button>
           <button type="button" class="exp-cat flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-xs font-bold shrink-0 hover:bg-surface-container" data-cat="Electronics">
             <span class="material-symbols-outlined text-sm">devices</span>
-            <span>Electronics</span>
+            <span>Category</span>
           </button>
           <button type="button" class="exp-cat flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-xs font-bold shrink-0 hover:bg-surface-container" data-cat="Books">
             <span class="material-symbols-outlined text-sm">menu_book</span>
@@ -379,7 +379,7 @@
           <span>Fast Responder</span>
         </span>
         <span id="detail-condition-tag" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-electric-indigo-light text-primary text-xs font-semibold">
-          <span>Inspected • Excellent</span>
+          <span>Condition not provided</span>
         </span>
       </div>
 
@@ -420,23 +420,23 @@
           </div>
           <span id="detail-time-ago" class="flex items-center gap-1 text-outline">
             <span class="material-symbols-outlined text-xs">schedule</span>
-            <span>2 hours ago</span>
+            <span>Date unavailable</span>
           </span>
         </div>
 
         <h1 id="detail-title" class="text-xl sm:text-2xl font-extrabold text-on-surface leading-tight">
-          Sony WH-1000XM4 Wireless Noise-Canceling Headphones
+          Listing details
         </h1>
 
         <!-- Price Block -->
         <div class="flex items-baseline justify-between bg-surface-container-low/70 rounded-xl p-3.5 border border-border-subtle/50">
           <div>
             <div class="flex items-baseline gap-2">
-              <span id="detail-price" class="text-2xl sm:text-3xl font-extrabold text-primary">$140</span>
+              <span id="detail-price" class="text-2xl sm:text-3xl font-extrabold text-primary">—</span>
               <span id="detail-price-unit" class="text-xs font-semibold text-on-surface-variant">/item</span>
-              <span id="detail-orig-price" class="text-xs text-outline line-through hidden">$249 retail</span>
+              <span id="detail-orig-price" class="text-xs text-outline line-through hidden">—</span>
             </div>
-            <p id="detail-savings-text" class="text-xs text-campus-emerald-dark font-bold mt-0.5">Save $109 vs buying new</p>
+            <p id="detail-savings-text" class="text-xs text-campus-emerald-dark font-bold mt-0.5"></p>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-campus-emerald-light text-campus-emerald-dark text-xs font-bold">
             0% Fees • Cash/Venmo
@@ -478,7 +478,7 @@
             </div>
             <p id="detail-seller-campus" class="text-xs text-on-surface-variant truncate">Campus details unavailable</p>
             <div class="flex items-center gap-2 text-xs font-semibold mt-0.5">
-              <span id="detail-seller-rating" class="text-tertiary flex items-center gap-0.5">★ 4.9</span>
+              <span id="detail-seller-rating" class="text-tertiary flex items-center gap-0.5">No ratings yet</span>
               <span class="text-outline">•</span>
               <span id="detail-seller-deals" class="text-on-surface-variant">19 completed sales</span>
             </div>
@@ -624,13 +624,13 @@
           <textarea id="create-description" rows="3" required minlength="5" maxlength="5000" placeholder="Mention item condition, included cables/accessories, reason for selling..." class="w-full p-3 rounded-xl bg-surface-container-lowest border border-border-subtle text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"></textarea>
         </div>
 
-        <!-- Verified Students Only Toggle -->
+        <!-- Seller verification Toggle -->
         <div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between border border-border-subtle/50">
           <div class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-secondary text-xl filled">verified</span>
             <div>
-              <p class="text-xs font-bold text-on-surface">Verified Students Only</p>
-              <p class="text-[11px] text-on-surface-variant">Only allow active @.edu campus students to send offers.</p>
+              <p class="text-xs font-bold text-on-surface">Seller verification</p>
+              <p class="text-[11px] text-on-surface-variant">Seller verification details are not available from the current API.</p>
             </div>
           </div>
           <input type="checkbox" checked class="w-5 h-5 rounded text-primary focus:ring-primary accent-primary cursor-pointer"/>
@@ -773,7 +773,7 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <h2 id="profile-name" class="font-extrabold text-lg text-on-surface">Guest Student</h2>
                 <span id="profile-verified-badge" class="hidden bg-campus-emerald-light text-campus-emerald-dark text-xs px-2 py-0.5 rounded-full font-bold flex items-center gap-0.5">
-                  <span class="material-symbols-outlined text-xs">school</span> .edu Verified
+                  <span class="material-symbols-outlined text-xs">school</span> Campus account
                 </span>
               </div>
               <p id="profile-campus" class="text-xs text-on-surface-variant">Campus not provided</p>
@@ -807,7 +807,7 @@
           <div class="bg-surface-container-low rounded-xl p-3 border border-border-subtle/40">
             <span class="text-xs text-outline block">Trust Rating</span>
             <span id="profile-trust-rating" class="text-xl font-extrabold text-tertiary">No ratings yet</span>
-            <span class="text-[10px] text-outline font-semibold block mt-0.5">Honor Verified</span>
+            <span class="text-[10px] text-outline font-semibold block mt-0.5">Not yet rated</span>
           </div>
           <div class="bg-surface-container-low rounded-xl p-3 border border-border-subtle/40">
             <span class="text-xs text-outline block">Wishlist Saved</span>
@@ -1014,7 +1014,7 @@
           </div>
           <div>
             <div class="flex items-center gap-1.5">
-              <p id="chat-peer-name" class="text-sm font-bold text-on-surface">Sarah Miller</p>
+              <p id="chat-peer-name" class="text-sm font-bold text-on-surface">Campus member</p>
               
             </div>
             <p id="chat-peer-campus" class="text-xs text-on-surface-variant">Cognitive Science '26 • Active Now</p>
@@ -1374,9 +1374,9 @@
       <label class="flex items-center justify-between bg-surface-container-low p-3 rounded-xl cursor-pointer">
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-secondary text-lg filled">verified</span>
-          <span class="text-xs font-bold text-on-surface">.EDU Verified Students Only</span>
+          <span class="text-xs font-bold text-on-surface">.EDU Seller verification</span>
         </div>
-        <input id="filter-verified-only" type="checkbox" checked class="w-5 h-5 rounded text-primary focus:ring-primary accent-primary"/>
+        <input id="filter-verified-only" type="checkbox" disabled class="w-5 h-5 rounded text-primary focus:ring-primary accent-primary"/>
       </label>
 
       <!-- Condition Pills -->
@@ -1592,20 +1592,10 @@
           <span class="material-symbols-outlined text-base">close</span>
         </button>
       </div>
-      <div class="space-y-1.5 text-xs font-semibold">
-        <button type="button" class="w-full text-left p-3 rounded-xl hover:bg-surface-container bg-electric-indigo-light text-primary flex items-center justify-between" onclick="setCampus('UC Berkeley')">
-          <span>University of California, Berkeley</span>
-          <span class="material-symbols-outlined text-sm">check</span>
-        </button>
-        <button type="button" class="w-full text-left p-3 rounded-xl hover:bg-surface-container text-on-surface" onclick="setCampus('Stanford University')">
-          <span>Stanford University</span>
-        </button>
-        <button type="button" class="w-full text-left p-3 rounded-xl hover:bg-surface-container text-on-surface" onclick="setCampus('UCLA')">
-          <span>University of California, Los Angeles</span>
-        </button>
-        <button type="button" class="w-full text-left p-3 rounded-xl hover:bg-surface-container text-on-surface" onclick="setCampus('UT Austin')">
-          <span>University of Texas at Austin</span>
-        </button>
+      <div class="bg-surface-container-low p-3.5 rounded-xl space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-wide text-outline">Campus on your account</p>
+        <p id="campus-modal-current" class="text-sm font-bold text-on-surface">Your campus</p>
+        <p class="text-xs text-on-surface-variant">Campus discovery and switching will be enabled when the backend supports campus-scoped listings.</p>
       </div>
     </div>
   </div>
