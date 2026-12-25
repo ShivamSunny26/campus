@@ -4,7 +4,7 @@
   "private": true,
   "description": "Campus Hustle - High-Trust Peer-to-Peer Student Marketplace UI",
   "scripts": {
-    "build": "echo Build complete"
+    "build": "node --check api.js && node --check app.js"
   },
   "keywords": [
     "campus-marketplace",
