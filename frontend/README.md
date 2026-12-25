@@ -10,23 +10,23 @@ A mobile-first campus marketplace built with **Vite, React, and TypeScript**. Th
 
 ## Setup
 
-\`\`\`bash
+```bash
 npm install
 npm run dev
-\`\`\`
+```
 
-Vite starts at http://localhost:5173. Requests to \`/api/*\` and \`/health\` are proxied to the configured Render backend during local development.
+Vite starts at http://localhost:5173. Requests to `/api/*` and `/health` are proxied to the configured Render backend during local development.
 
 ## Build
 
-\`\`\`bash
+```bash
 npm run build
 npm run preview
-\`\`\`
+```
 
 ## Environment
 
-Set \`VITE_API_BASE_URL\` only when the API is hosted at a different base URL. Leave it empty to use same-origin requests (recommended with the Vite proxy and Vercel rewrites).
+Set `VITE_API_BASE_URL` only when the API is hosted at a different base URL. Leave it empty to use same-origin requests (recommended with the Vite proxy and Vercel rewrites).
 
 ## Current backend integration
 
@@ -34,17 +34,17 @@ The frontend uses only routes currently registered by the backend:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | \`/health\` | API availability |
-| POST | \`/api/v1/auth/register\` | Create account |
-| POST | \`/api/v1/auth/login\` | Sign in |
-| POST | \`/api/v1/auth/refresh\` | Refresh session |
-| POST | \`/api/v1/auth/logout\` | Sign out |
-| GET | \`/api/v1/auth/me\` | Current account |
-| GET | \`/api/v1/listings\` | Browse active listings |
-| GET | \`/api/v1/listings/{id}\` | Listing details |
-| POST | \`/api/v1/listings\` | Publish listing |
-| PATCH | \`/api/v1/listings/{id}\` | Update listing (backend currently expects the complete listing payload) |
-| DELETE | \`/api/v1/listings/{id}\` | Soft-delete listing |
+| GET | `/health` | API availability |
+| POST | `/api/v1/auth/register` | Create account |
+| POST | `/api/v1/auth/login` | Sign in |
+| POST | `/api/v1/auth/refresh` | Refresh session |
+| POST | `/api/v1/auth/logout` | Sign out |
+| GET | `/api/v1/auth/me` | Current account |
+| GET | `/api/v1/listings` | Browse active listings |
+| GET | `/api/v1/listings/{id}` | Listing details |
+| POST | `/api/v1/listings` | Publish listing |
+| PATCH | `/api/v1/listings/{id}` | Update listing (backend currently expects the complete listing payload) |
+| DELETE | `/api/v1/listings/{id}` | Soft-delete listing |
 
 The current UI supports account registration/sign-in, browsing, category filtering, search, publishing a listing, viewing the signed-in user's listings, and deleting the user's own listing.
 

@@ -32,7 +32,7 @@ async function errorMessage(response: Response): Promise<string> {
     return payload.detail.map((item: { msg?: string }) => item.msg ?? "Invalid input").join(", ");
   }
   if (typeof payload?.detail === "string") return payload.detail;
-  return \`Request failed (\${response.status})\`;
+  return `Request failed (${response.status})`;
 }
 
 async function refreshAccessToken(): Promise<boolean> {
@@ -41,7 +41,7 @@ async function refreshAccessToken(): Promise<boolean> {
 
   refreshPromise = (async () => {
     try {
-      const response = await fetch(\`\${API_BASE}/api/v1/auth/refresh?refresh_token=\${encodeURIComponent(refreshToken!)}\`, {
+      const response = await fetch(`${API_BASE}/api/v1/auth/refresh?refresh_token=${encodeURIComponent(refreshToken!)}`, {
         method: "POST",
         headers: { Accept: "application/json" }
       });
@@ -65,11 +65,11 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
-  if (accessToken) headers.set("Authorization", \`Bearer \${accessToken}\`);
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
 
   let response: Response;
   try {
-    response = await fetch(\`\${API_BASE}\${path}\`, { ...init, headers });
+    response = await fetch(`${API_BASE}${path}`, { ...init, headers });
   } catch {
     throw new Error("Unable to reach Campus Hustle. Check your connection and try again.");
   }
@@ -81,8 +81,8 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
 
   if (response.status === 401 && retry && !authRoute && refreshToken) {
     if (await refreshAccessToken()) {
-      headers.set("Authorization", \`Bearer \${accessToken}\`);
-      response = await fetch(\`\${API_BASE}\${path}\`, { ...init, headers });
+      headers.set("Authorization", `Bearer ${accessToken}`);
+      response = await fetch(`${API_BASE}${path}`, { ...init, headers });
     }
   }
 
@@ -94,7 +94,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
 export const api = {
   async health(): Promise<boolean> {
     try {
-      const response = await fetch(\`\${API_BASE}/health\`, { headers: { Accept: "application/json" } });
+      const response = await fetch(`${API_BASE}/health`, { headers: { Accept: "application/json" } });
       return response.ok;
     } catch {
       return false;
@@ -130,7 +130,7 @@ export const api = {
     const currentRefresh = refreshToken;
     try {
       if (currentRefresh) {
-        await request<void>(\`/api/v1/auth/logout?refresh_token=\${encodeURIComponent(currentRefresh)}\`, {
+        await request<void>(`/api/v1/auth/logout?refresh_token=${encodeURIComponent(currentRefresh)}`, {
           method: "POST"
         }, false);
       }
@@ -142,11 +142,11 @@ export const api = {
   listings(category?: string) {
     const params = new URLSearchParams({ limit: "50", offset: "0" });
     if (category && category !== "All") params.set("category", category);
-    return request<Listing[]>(\`/api/v1/listings?\${params.toString()}\`);
+    return request<Listing[]>(`/api/v1/listings?${params.toString()}`);
   },
 
   listing(id: string) {
-    return request<Listing>(\`/api/v1/listings/\${encodeURIComponent(id)}\`);
+    return request<Listing>(`/api/v1/listings/${encodeURIComponent(id)}`);
   },
 
   createListing(payload: ListingPayload) {
@@ -157,6 +157,6 @@ export const api = {
   },
 
   deleteListing(id: string) {
-    return request<void>(\`/api/v1/listings/\${encodeURIComponent(id)}\`, { method: "DELETE" });
+    return request<void>(`/api/v1/listings/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
 };

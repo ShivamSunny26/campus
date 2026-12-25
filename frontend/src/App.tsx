@@ -123,7 +123,7 @@ function App() {
   }
 
   async function handleDeleteListing(item: Listing) {
-    if (!window.confirm(\`Delete "\${item.title}"? This will remove it from active listings.\`)) return;
+    if (!window.confirm(`Delete "${item.title}"? This will remove it from active listings.`)) return;
     setBusyId(item.id);
     try {
       await api.deleteListing(item.id);
@@ -155,7 +155,7 @@ function App() {
           <a className="nav-link" href="#how-it-works">How it works</a>
         </nav>
         <div className="top-actions">
-          <span className={\`api-status \${apiOnline === false ? "offline" : ""}\`} title={apiOnline === null ? "Checking API" : apiOnline ? "API connected" : "API unavailable"}>
+          <span className={`api-status ${apiOnline === false ? "offline" : ""}`} title={apiOnline === null ? "Checking API" : apiOnline ? "API connected" : "API unavailable"}>
             <i />{apiOnline === null ? "Connecting" : apiOnline ? "Live API" : "API offline"}
           </span>
           {user ? (
@@ -270,7 +270,7 @@ function ListingCard({ item, own, deleting, onDelete }: { item: Listing; own: bo
   const categoryIcon = item.category.toLowerCase().includes("book") ? <BookOpen /> : item.category.toLowerCase().includes("elect") ? <Laptop /> : <ShoppingBag />;
   return (
     <article className="listing-card">
-      <div className={\`listing-visual visual-\${item.category.toLowerCase().replace(/[^a-z]/g, "") || "other"}\`}>
+      <div className={`listing-visual visual-${item.category.toLowerCase().replace(/[^a-z]/g, "") || "other"}`}>
         <span className="visual-category">{item.category}</span><span className="visual-icon">{categoryIcon}</span>
         {own && <span className="own-pill">YOUR LISTING</span>}
       </div>
