@@ -313,10 +313,7 @@ function createListingCardHTML(item) {
       <div class="relative w-full aspect-[4/3] bg-surface-container-low overflow-hidden">
         ${photoUrl ? `<img src="${photoUrl}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy"/>` : `<div class="w-full h-full flex flex-col items-center justify-center text-outline gap-1"><span class="material-symbols-outlined text-4xl">image</span><span class="text-[10px] font-semibold">No photo yet</span></div>`}
         <div class="absolute top-2.5 left-2.5 flex items-center gap-1">
-          <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-campus-emerald-dark font-bold text-[10px] shadow-xs">
-            <span class="material-symbols-outlined text-xs text-secondary filled">school</span>
-            <span>.edu</span>
-          </span>
+          <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-bold text-[10px] shadow-xs">Campus listing</span>
           <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-semibold text-[10px] shadow-xs">
             ${item.category}
           </span>
@@ -332,7 +329,7 @@ function createListingCardHTML(item) {
           <!-- Seller micro-badge -->
           <div class="flex items-center justify-between text-[11px] text-on-surface-variant mb-1">
             <span class="font-bold flex items-center gap-1 text-campus-emerald-dark truncate max-w-[140px]">
-              <span class="material-symbols-outlined text-xs filled text-secondary">verified</span>
+              
               <span>${item.seller_name || 'Campus member'}</span>
             </span>
             <span class="text-tertiary text-[10px]">Seller details pending</span>
@@ -348,10 +345,7 @@ function createListingCardHTML(item) {
             <span class="text-lg font-extrabold text-primary">$${Number(item.price).toFixed(0)}</span>
             <span class="text-[11px] text-outline font-semibold">${item.price_unit || '/item'}</span>
           </div>
-          <span class="text-[11px] text-outline font-semibold flex items-center gap-0.5">
-            <span class="material-symbols-outlined text-xs text-secondary">pin_drop</span>
-            <span>${item.distance || '0.3 mi'}</span>
-          </span>
+          <span class="text-[11px] text-outline font-semibold">${escapeHTML(item.pickup_location || "Pickup location unavailable")}</span>
         </div>
       </div>
     </article>
@@ -845,12 +839,12 @@ function renderProfileView() {
   if (profName) profName.textContent = displayName;
   if (profEmail) profEmail.textContent = displayEmail;
   if (profCampus) profCampus.textContent = user
-    ? `${displayCampus} • Verified Student`
+    ? `${displayCampus} • ${user.campus_verified ? "Verified student" : "Not verified"}`
     : `${displayCampus} • Browse as guest`;
 
   // Verified badge reflects real session state
   const badge = document.getElementById("profile-verified-badge");
-  if (badge) badge.classList.toggle("hidden", !user);
+  if (badge) badge.classList.toggle("hidden", !user?.campus_verified);
 
   // Trust metrics derived from live deals + wishlist
   const { total, count } = dealTotals();
@@ -889,7 +883,7 @@ function renderSellerDashboard() {
   setHTML("seller-revenue-delta", `<span class="material-symbols-outlined text-xs">trending_up</span> ${myToday > 0 ? `+${fmtMoneyShort(myToday)} today` : "No sales today"}`);
   setText("seller-sold-trades", String(count));
   setText("seller-active-count", String(getMyListings().length));
-  setText("seller-rating", `${state.sellerStats.rating} ★`);
+  setText("seller-rating", state.sellerStats.rating ? `${state.sellerStats.rating} ★` : "No ratings yet");
   setText("seller-reviews", `from ${state.sellerStats.reviews} reviews`);
 
   // Milestone banner (level thresholds driven by real revenue)
@@ -902,7 +896,9 @@ function renderSellerDashboard() {
   const tier = tiers.find(t => total >= t.min) || tiers[tiers.length - 1];
   setText("seller-milestone-level", tier.level);
   setText("seller-milestone-title", tier.title);
-  setHTML("seller-milestone-text", `Milestone reached: <strong class="text-on-primary">${count} completed sales & ${fmtMoney(total)} earned</strong> on campus! Keep selling to unlock the next honor badge & priority explore placement.`);
+  setHTML("seller-milestone-text", count
+    ? `Based on ${count} recorded completed sales and ${fmtMoney(total)} in recorded earnings.`
+    : "Your seller milestones will appear here when completed-sale data is connected.");
 
   renderSellerChart();
 }
@@ -988,7 +984,7 @@ function renderSellerStudio() {
   container.innerHTML = items.map(item => `
     <div class="bg-surface-container-low p-3.5 rounded-xl flex items-center justify-between gap-3 border border-border-subtle/40">
       <div class="flex items-center gap-3 min-w-0">
-        <img src="${(item.images && item.images[0]) || ''}" alt="${item.title}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 bg-surface-container"/>
+        <div class="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 bg-surface-container text-outline"><span class="material-symbols-outlined">image</span></div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-xs text-on-surface truncate">${item.title}</span>
@@ -1010,43 +1006,41 @@ function renderSellerStudio() {
 }
 
 async function quickPriceDrop(id) {
-  const item = state.listings.find(l => l.id === id);
+  const item = state.listings.find(listing => listing.id === id);
   if (!item || item.price <= 5) return;
-
   const oldPrice = item.price;
-  item.price = Math.max(1, item.price - 5);
 
   try {
-    await window.campusApi.updateListing(id, {
+    const updated = await window.campusApi.updateListing(id, {
       title: item.title,
       description: item.description,
       category: item.category,
-      price: item.price,
+      price: Math.max(1, oldPrice - 5),
       price_unit: item.price_unit,
       pickup_location: item.pickup_location,
       quantity: item.quantity
     });
-  } catch (e) {
-    // Offline / not signed in → keep optimistic local price
-    console.warn("Price drop synced locally only:", e.message);
-  }
-
-  renderSellerStudio();
-  renderAllListingGrids();
-  renderDynamicUI();
-  showToast(`Price dropped ${fmtMoneyShort(oldPrice)} → ${fmtMoneyShort(item.price)} to boost campus visibility! ⚡`);
-}
-
-async function deleteSellerItem(id) {
-  if (confirm("Remove this listing from campus marketplace?")) {
-    try {
-      await window.campusApi.deleteListing(id);
-    } catch (e) {}
-    state.listings = state.listings.filter(l => l.id !== id);
+    Object.assign(item, updated);
     renderSellerStudio();
     renderAllListingGrids();
     renderDynamicUI();
-    showToast("Listing removed successfully");
+    showToast(`Price updated from ${fmtMoneyShort(oldPrice)} to ${fmtMoneyShort(item.price)}.`);
+  } catch (error) {
+    showToast(`Price update failed: ${error.message}`);
+  }
+}
+
+async function deleteSellerItem(id) {
+  if (!confirm("Remove this listing from campus marketplace?")) return;
+  try {
+    await window.campusApi.deleteListing(id);
+    state.listings = state.listings.filter(listing => listing.id !== id);
+    renderSellerStudio();
+    renderAllListingGrids();
+    renderDynamicUI();
+    showToast("Listing removed successfully.");
+  } catch (error) {
+    showToast(`Could not remove listing: ${error.message}`);
   }
 }
 
@@ -1116,7 +1110,7 @@ function renderOffersView() {
       <div class="py-8 text-center bg-surface-container-lowest rounded-2xl border border-border-subtle">
         <span class="material-symbols-outlined text-3xl text-outline mb-1">local_offer</span>
         <p class="text-sm font-bold text-on-surface">No active offers</p>
-        <p class="text-xs text-on-surface-variant mt-0.5">Share your listing to attract campus buyers.</p>
+        <p class="text-xs text-on-surface-variant mt-0.5">Offers will appear here after the backend offer service is connected.</p>
       </div>
     `;
     return;
