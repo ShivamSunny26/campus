@@ -37,7 +37,7 @@ const state = {
   searchQuery: "",
   sortBy: "newest",
   maxPrice: 360,
-  verifiedOnly: true,
+  verifiedOnly: false,
   savedIds: loadPersistedSet(STORAGE_KEYS.saved) || new Set(),
   photos: [],
   deals: [],
@@ -444,7 +444,7 @@ function loadListingDetail(listingId) {
   }
 
   // Seller reputation stats
-  setText("detail-seller-rating", `★ ${item.seller_rating != null ? item.seller_rating : state.sellerStats.rating}`);
+  setText("detail-seller-rating", item.seller_rating != null ? `★ ${item.seller_rating}` : "No ratings yet");
   setText("detail-seller-deals", `${item.seller_deals != null ? item.seller_deals : 0} completed sales`);
 
   if (document.getElementById("detail-condition-tag")) {
@@ -464,8 +464,10 @@ function loadListingDetail(listingId) {
   if (document.getElementById("detail-seller-campus")) {
     document.getElementById("detail-seller-campus").textContent = item.seller_campus || "Campus details unavailable";
   }
-  if (item.seller_avatar && document.getElementById("detail-seller-avatar")) {
-    document.getElementById("detail-seller-avatar").src = item.seller_avatar;
+  const sellerAvatar = document.getElementById("detail-seller-avatar");
+  if (sellerAvatar) {
+    if (item.seller_avatar) sellerAvatar.src = item.seller_avatar;
+    else sellerAvatar.removeAttribute("src");
   }
 
   // Heart state
@@ -1561,6 +1563,7 @@ function closeNotificationsModal() {
 }
 
 function openCampusModal() {
+  setText("campus-modal-current", window.campusApi.user?.campus_name || "No campus on your profile");
   document.getElementById("modal-campus-select")?.classList.remove("hidden");
 }
 function closeCampusModal() {
