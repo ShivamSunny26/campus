@@ -852,8 +852,8 @@ function renderProfileView() {
 
   // Trust metrics derived from live deals + wishlist
   const { total, count } = dealTotals();
-  setText("profile-total-earned", fmtMoney(total));
-  setText("profile-deals-completed", String(count));
+  setText("profile-total-earned", count ? fmtMoney(total) : "—");
+  setText("profile-deals-completed", count ? String(count) : "—");
   setText("profile-trust-rating", state.sellerStats.rating ? `${state.sellerStats.rating} ★` : "No ratings yet");
   setText("profile-saved-count", String(state.savedIds.size));
   setText("profile-seller-subtitle", `${fmtMoneyShort(total)} Milestone & Listings`);
@@ -883,9 +883,9 @@ function renderSellerDashboard() {
     .filter(d => new Date(d.date).toDateString() === new Date().toDateString())
     .reduce((s, d) => s + (Number(d.amount) || 0), 0);
 
-  setText("seller-revenue", fmtMoney(total));
+  setText("seller-revenue", count ? fmtMoney(total) : "—");
   setHTML("seller-revenue-delta", `<span class="material-symbols-outlined text-xs">trending_up</span> ${myToday > 0 ? `+${fmtMoneyShort(myToday)} today` : "No sales today"}`);
-  setText("seller-sold-trades", String(count));
+  setText("seller-sold-trades", count ? String(count) : "—");
   setText("seller-active-count", String(getMyListings().length));
   setText("seller-rating", state.sellerStats.rating ? `${state.sellerStats.rating} ★` : "No ratings yet");
   setText("seller-reviews", `from ${state.sellerStats.reviews} reviews`);
@@ -1243,12 +1243,16 @@ function renderChatContext() {
 }
 
 function copyHandoverPin() {
-  const pin = state.currentDeal?.pin || activeDeal()?.pin || generatePin();
+  const deal = state.currentDeal || activeDeal();
+  if (!deal?.pin) {
+    showToast("There is no active deal or handover PIN.");
+    return;
+  }
   if (navigator.clipboard) {
-    navigator.clipboard.writeText(pin);
-    showToast(`Handover PIN (${pin}) copied to clipboard! 📋`);
+    navigator.clipboard.writeText(deal.pin);
+    showToast("Handover PIN copied to clipboard.");
   } else {
-    showToast("PIN is: " + pin);
+    showToast("Clipboard access is unavailable.");
   }
 }
 
@@ -1257,7 +1261,14 @@ function copyHandoverPin() {
 // ============================================================================
 function renderHandoverView() {
   const deal = state.currentDeal || activeDeal();
-  if (!deal) return;
+  if (!deal) {
+    setText("handover-tx-id", "No active deal");
+    setText("handover-buyer-name", "—");
+    setText("handover-amount", "—");
+    setText("handover-pin-copy", "No PIN available");
+    setHTML("handover-pin-grid", `<p class="col-span-4 text-xs text-on-surface-variant text-center">A handover PIN will appear after a deal is created through the backend.</p>`);
+    return;
+  }
 
   setText("handover-tx-id", `#${deal.txId}`);
   setText("handover-buyer-name", deal.buyerName);
@@ -1298,7 +1309,16 @@ function closePayoutModal() {
 // ============================================================================
 function renderReceiptView() {
   const deal = activeDeal();
-  if (!deal) return;
+  if (!deal) {
+    setText("receipt-tx-id", "No transaction");
+    setText("receipt-item", "No transaction data available");
+    setText("receipt-location", "—");
+    setText("receipt-buyer", "—");
+    setText("receipt-seller", "—");
+    setText("receipt-price", "—");
+    setText("receipt-total", "—");
+    return;
+  }
 
   setText("receipt-tx-id", `#${deal.txId}`);
   setText("receipt-item", deal.itemTitle);
@@ -1311,7 +1331,19 @@ function renderReceiptView() {
 
 function renderPdfModal() {
   const deal = activeDeal();
-  if (!deal) return;
+  if (!deal) {
+    setText("pdf-modal-title", "No transaction");
+    setText("pdf-tx-id", "—");
+    setText("pdf-buyer-name", "—");
+    setText("pdf-buyer-email", "—");
+    setText("pdf-seller-name", "—");
+    setText("pdf-seller-email", "—");
+    setText("pdf-item", "No transaction data available");
+    setText("pdf-qty", "—");
+    setText("pdf-amount", "—");
+    setText("pdf-total", "—");
+    return;
+  }
 
   setText("pdf-modal-title", `#${deal.txId}`);
   setText("pdf-tx-id", `#${deal.txId}`);
