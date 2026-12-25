@@ -100,3 +100,26 @@
   .admin-section-intro h2 { font-size: 16px; }
   .admin-table-wrap { border-radius: 11px; }
 }
+
+
+/* Executive Navy refinement: keep emerald as the action accent. */
+.admin-sidebar {
+  background: linear-gradient(180deg, #14243a 0%, #0e1b2d 100%);
+  border-right-color: #263950;
+}
+.admin-workspace-label { color: #94a5ba; }
+.admin-nav-item { color: #b6c4d5; }
+.admin-nav-item.active {
+  background: linear-gradient(135deg, #087f5b, #086849);
+  box-shadow: 0 8px 20px #07152170;
+}
+.admin-secure-note { color: #e0e9f3; }
+.admin-secure-note small { color: #9aadc2; }
+.admin-sidebar-link { color: #b8c7d8; }
+.admin-main { background: #f4f7f5; }
+.admin-welcome {
+  background: linear-gradient(115deg, #172c45 0%, #1c3c43 58%, #087653 100%);
+}
+@media (max-width: 700px) {
+  .admin-sidebar { background: #14243a; }
+}
