@@ -155,8 +155,8 @@
             <span class="material-symbols-outlined text-secondary text-base filled">verified</span>
           </div>
           <div class="min-w-0">
-            <p class="text-xs text-campus-emerald-dark font-bold tracking-wide uppercase">Verified Student Hub</p>
-            <p id="campus-feed-subtext" class="text-sm text-on-surface font-semibold truncate">UC Berkeley • 412 listings live today</p>
+            <p class="text-xs text-campus-emerald-dark font-bold tracking-wide uppercase">Campus Marketplace</p>
+            <p id="campus-feed-subtext" class="text-sm text-on-surface font-semibold truncate">Your campus • 0 active listings</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 pl-2 flex-shrink-0">
@@ -473,10 +473,10 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span id="detail-seller-name" class="font-bold text-sm text-on-surface truncate">Alex Chen</span>
-              <span class="px-1.5 py-0.2 rounded-full bg-campus-emerald-light text-campus-emerald-dark text-[10px] font-bold">.edu</span>
+              <span id="detail-seller-name" class="font-bold text-sm text-on-surface truncate">Campus member</span>
+              
             </div>
-            <p id="detail-seller-campus" class="text-xs text-on-surface-variant truncate">UC Berkeley '25 • Senior</p>
+            <p id="detail-seller-campus" class="text-xs text-on-surface-variant truncate">Campus details unavailable</p>
             <div class="flex items-center gap-2 text-xs font-semibold mt-0.5">
               <span id="detail-seller-rating" class="text-tertiary flex items-center gap-0.5">★ 4.9</span>
               <span class="text-outline">•</span>
@@ -707,9 +707,7 @@
         </button>
 
         <div class="pt-1 text-center">
-          <button type="button" class="text-xs text-secondary font-bold hover:underline" onclick="quickFillDemoStudent()">
-            ⚡ 1-Click Fill Verified Student Credentials
-          </button>
+          <p class="text-xs text-on-surface-variant">Sign in with the account you registered.</p>
         </div>
       </div>
 
@@ -747,14 +745,7 @@
 
         <div class="space-y-1">
           <label class="block text-xs font-bold text-on-surface">University / Campus</label>
-          <select id="reg-campus" class="w-full h-11 px-3 rounded-xl bg-surface border border-border-subtle text-sm text-on-surface focus:outline-none">
-            <option value="UC Berkeley">University of California, Berkeley (Cal)</option>
-            <option value="Stanford">Stanford University</option>
-            <option value="UCLA">University of California, Los Angeles</option>
-            <option value="UT Austin">University of Texas at Austin</option>
-            <option value="NYU">New York University</option>
-            <option value="Other">Other Accredited Institution (.edu)</option>
-          </select>
+          <input id="reg-campus" type="text" required minlength="2" maxlength="150" placeholder="Your college or university" class="w-full h-11 px-3 rounded-xl bg-surface border border-border-subtle text-sm text-on-surface focus:outline-none"/>
         </div>
 
         <button id="register-submit-btn" type="button" class="w-full h-12 rounded-xl bg-secondary text-on-secondary font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-secondary-fixed-variant active:scale-95 transition-all mt-2" onclick="handleRegisterSubmit()">
@@ -780,13 +771,13 @@
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <h2 id="profile-name" class="font-extrabold text-lg text-on-surface">Alex Chen</h2>
-                <span id="profile-verified-badge" class="bg-campus-emerald-light text-campus-emerald-dark text-xs px-2 py-0.5 rounded-full font-bold flex items-center gap-0.5">
+                <h2 id="profile-name" class="font-extrabold text-lg text-on-surface">Guest Student</h2>
+                <span id="profile-verified-badge" class="hidden bg-campus-emerald-light text-campus-emerald-dark text-xs px-2 py-0.5 rounded-full font-bold flex items-center gap-0.5">
                   <span class="material-symbols-outlined text-xs">school</span> .edu Verified
                 </span>
               </div>
-              <p id="profile-campus" class="text-xs text-on-surface-variant">Senior • UC Berkeley '25 • Computer Science</p>
-              <p id="profile-email" class="text-[11px] text-outline font-mono mt-0.5">alex.chen@berkeley.edu</p>
+              <p id="profile-campus" class="text-xs text-on-surface-variant">Campus not provided</p>
+              <p id="profile-email" class="text-[11px] text-outline font-mono mt-0.5">Not signed in</p>
             </div>
           </div>
 
@@ -815,7 +806,7 @@
           </div>
           <div class="bg-surface-container-low rounded-xl p-3 border border-border-subtle/40">
             <span class="text-xs text-outline block">Trust Rating</span>
-            <span id="profile-trust-rating" class="text-xl font-extrabold text-tertiary">4.9 ★</span>
+            <span id="profile-trust-rating" class="text-xl font-extrabold text-tertiary">No ratings yet</span>
             <span class="text-[10px] text-outline font-semibold block mt-0.5">Honor Verified</span>
           </div>
           <div class="bg-surface-container-low rounded-xl p-3 border border-border-subtle/40">
@@ -943,7 +934,7 @@
         </div>
         <div class="bg-surface-container-lowest p-4 rounded-xl shadow-xs border border-border-subtle">
           <span class="text-xs text-outline font-semibold block">Student Rating</span>
-          <span id="seller-rating" class="text-2xl font-extrabold text-tertiary">4.9 ★</span>
+          <span id="seller-rating" class="text-2xl font-extrabold text-tertiary">No ratings yet</span>
           <span id="seller-reviews" class="text-[11px] text-outline font-semibold block mt-0.5">from 0 reviews</span>
         </div>
       </div>
@@ -1024,7 +1015,7 @@
           <div>
             <div class="flex items-center gap-1.5">
               <p id="chat-peer-name" class="text-sm font-bold text-on-surface">Sarah Miller</p>
-              <span class="px-1.5 py-0.2 rounded-full bg-campus-emerald-light text-campus-emerald-dark text-[10px] font-bold">.edu</span>
+              
             </div>
             <p id="chat-peer-campus" class="text-xs text-on-surface-variant">Cognitive Science '26 • Active Now</p>
           </div>
@@ -1240,7 +1231,7 @@
         </div>
 
         <div class="bg-surface-container-low p-3 rounded-xl text-center text-[11px] text-outline space-y-0.5">
-          <p>Protected under UC Berkeley Student Marketplace Policy.</p>
+          <p>Marketplace safety and dispute workflows are being developed.</p>
           <p>Zero platform take rate. Peer-to-peer verified settlement.</p>
         </div>
       </div>
@@ -1275,7 +1266,7 @@
           </span>
         </div>
         <p class="text-xs text-on-surface-variant leading-relaxed">
-          Protected under the <strong class="text-primary">UC Berkeley Student Marketplace Policy</strong>. Peer arbiters review cases within 2–4 hours.
+          Protected under the <strong class="text-primary">Campus Hustle Marketplace Policy</strong>. Peer arbiters review cases within 2–4 hours.
         </p>
       </div>
 
